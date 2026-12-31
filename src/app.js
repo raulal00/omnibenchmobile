@@ -117,6 +117,8 @@
   }
 
   /* ---------- Catálogo ---------- */
+  // La marca forma parte de la clave: «OnePlus 15» y «Xiaomi 15» son móviles distintos
+  const phoneKey = (s, b) => `${String(b).toUpperCase()}:` + String(s).toUpperCase().replace(/^(SAMSUNG|GOOGLE|XIAOMI|ONEPLUS|OPPO|VIVO|HONOR|MOTOROLA|SONY|NOTHING|ASUS|REALME|HUAWEI|ZTE|HMD|TECNO|INFINIX)\s+/, '').replace(/\b[45]G\b/g, '').replace(/PLUS/g, '+').replace(/[^A-Z0-9+]/g, '');
   // Todo lo que llega de fuera se valida: un catálogo dañado nunca sustituye al bueno.
   function cleanCatalog(raw) {
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.devices) || !raw.chips || typeof raw.chips !== 'object' || !parseDay(raw.updatedAt)) return null;
@@ -152,8 +154,8 @@
   const seedCatalog = cleanCatalog(SEED);
   let catalog = seedCatalog;
   let catalogOrigin = 'incrustado';
+  const moved = {}; // identificadores de móviles que antes venían de la actualización y ahora trae el archivo
   let flags = null;
-  const newer = (a, b) => (a.updatedAt + a.checkedAt) >= (b.updatedAt + b.checkedAt);
   // Gama alta actual = mediana de los cinco chips más rápidos del catálogo. Sube sola cuando entran chips nuevos.
   function rebuildFlags() {
     const chips = [...new Map(catalog.devices.map(d => [`${d.c}|${d.g}`, d])).values()];
@@ -164,8 +166,15 @@
   // Cualquier valor del catálogo o medido, en puntos: 1000 = gama alta actual
   const pts = (k, d) => (d && d[k] ? Math.round(1000 * d[k] / (k === 'gpu' || k === 'ai' ? flags[k][d.api] : flags[k])) : null);
   {
+    // Lo guardado en el navegador completa el catálogo del archivo, nunca lo tapa: si se publica una versión
+    // nueva de la página, sus fichas mandan y los móviles que ya había traído la actualización se conservan
     const cached = cleanCatalog(loadStore(KEYS.REF_DB, null));
-    if (cached && newer(cached, catalog)) { catalog = cached; catalogOrigin = 'guardado'; }
+    if (cached) {
+      const own = new Map(catalog.devices.map(d => [phoneKey(d.n, d.b), d.id])), late = (a, b) => (a > b ? a : b);
+      const extra = cached.devices.filter(d => { const id = own.get(phoneKey(d.n, d.b)); if (id && id !== d.id) moved[d.id] = id; return !id; });
+      const both = cleanCatalog({ ...cached, updatedAt: late(cached.updatedAt, catalog.updatedAt), checkedAt: late(cached.checkedAt, catalog.checkedAt), source: catalog.source, chips: { ...cached.chips, ...catalog.chips }, devices: [...catalog.devices, ...extra] });
+      if (both) { catalog = both; catalogOrigin = 'guardado'; }
+    }
     rebuildFlags();
   }
   const rawOpts = loadStore(KEYS.OPTS, { camera: true, mic: true });
@@ -198,7 +207,7 @@
     optCamera: savedOpts.camera !== false,
     optMic: savedOpts.mic !== false,
     hw: {},
-    myDevice: loadStore('ob7_mydevice', null),
+    myDevice: (id => moved[id] || id)(loadStore('ob7_mydevice', null)),
     media: null,
     pgroup: 'core',
     labTab: 'touch',
@@ -2319,8 +2328,6 @@
   const sync = { busy: false, msg: '' };
 
   const chipKey = s => String(s).toLowerCase().replace(/-/g, ' ').replace(/qualcomm|mediatek|samsung|google|apple|hisilicon|\bsm\d+\w*\b|bionic|\b[45]g\b/g, '').replace(/plus/g, '+').replace(/[^a-z0-9+]/g, '');
-  // La marca forma parte de la clave: «OnePlus 15» y «Xiaomi 15» son móviles distintos
-  const phoneKey = (s, b) => `${String(b).toUpperCase()}:` + String(s).toUpperCase().replace(/^(SAMSUNG|GOOGLE|XIAOMI|ONEPLUS|OPPO|VIVO|HONOR|MOTOROLA|SONY|NOTHING|ASUS|REALME|HUAWEI|ZTE|HMD|TECNO|INFINIX)\s+/, '').replace(/\b[45]G\b/g, '').replace(/PLUS/g, '+').replace(/[^A-Z0-9+]/g, '');
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const chipName = s => String(s || '').replace(/\s*@.*$/, '').replace(/^(Qualcomm|MediaTek|Samsung|Apple|Google|HiSilicon)\s+/i, '').replace(/\bSM\d+\w*\s+/i, '').trim();
   function prettyName(n, b) {

@@ -70,6 +70,17 @@ test('añade móviles nuevos, calcula su nota y descarta rumores', opts, async (
   assert.deepEqual(off.errors, []); await off.context().close();
   assert.deepEqual(pg.errors, []);
 });
+test('una versión nueva de la página manda sobre el catálogo guardado', opts, async () => {
+  const old = { v: 2, ver: 'x', updatedAt: day(0), checkedAt: day(0), chips: { 'Snapdragon 8 Elite': { cpu: '8xA53@1', gpu: '' }, 'Chip Mío': { cpu: '2xA78@2.5+6xA55@2', gpu: 'Mali-G57 MC2@0.9' } },
+    devices: [{ id: 'pocof7ultra-t', n: 'POCO F7 Ultra', b: 'Xiaomi', c: 'Snapdragon 8 Elite', y: 2025, add: day(-1) }, { id: 'extra-t', n: 'Extra 1', b: 'Honor', c: 'Chip Mío', y: 2026, add: day(-1) },
+      ...Array.from({ length: 25 }, (_, i) => ({ id: `r${i}`, n: `Relleno ${i}`, b: 'Honor', c: 'Chip Mío', y: 2024 }))] };
+  const pg = await open(false, `localStorage.ob7_refdb=${JSON.stringify(JSON.stringify(old))};localStorage.ob7_mydevice='"pocof7ultra-t"';`);
+  await pg.goto(page); await pg.waitForTimeout(800);
+  assert.match(await pg.innerText('#sync-label'), /207 móviles/); assert.equal(await pg.innerText('#hw-name'), 'Poco F7 Ultra');
+  await pg.click('[data-view=compare]'); await pg.fill('#comp-q', 'F7 Ultra');
+  assert.equal(await pg.locator('[data-dev]').count(), 1); assert.match(await pg.innerText('[data-dev]'), /6\d\d · 6\d\d|6\d\d · 7\d\d/);
+  assert.deepEqual(pg.errors, []);
+});
 test('agrupa los móviles que comparten chip y muestra la lista al tocar', opts, async () => {
   const pg = await open(false); await pg.goto(page); await pg.waitForTimeout(800);
   await pg.click('[data-view=compare]'); await pg.click('[data-cat=multi]');
