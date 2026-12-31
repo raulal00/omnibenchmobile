@@ -9,7 +9,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   // La prueba de red descarga la propia página con «?r=»: esas peticiones nunca se responden desde la copia
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.search) return;
-  e.respondWith(fetch(e.request).then(r => {
+  // «no-cache» pregunta siempre al servidor: sin esto, GitHub Pages puede servir la versión anterior durante diez minutos
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
     if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); }
     return r;
   }).catch(async () => (await caches.match(e.request)) || (e.request.mode === 'navigate' ? await caches.match('./') : null) || Response.error()));
