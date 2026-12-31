@@ -15,6 +15,14 @@ Prueba de hardware para móviles que se ejecuta en el navegador. Mide doce pieza
 
 Hay tres duraciones (rápido, medio y completo) y un modo de estrés que mide si el móvil pierde velocidad al calentarse.
 
+## Revisión a mano
+
+En el Lab hay una revisión guiada para lo que ninguna medida puede juzgar sola: píxeles y manchas, zonas táctiles, altavoces, vibración, giro y conector de carga. Sirve para comprobar un móvil de segunda mano o tras un golpe, y el resultado se puede compartir. No cuenta para el índice. La vibración y la carga no se pueden comprobar en iPhone, porque Safari no lo permite.
+
+## Comparar
+
+Desde la ficha de cualquier móvil se puede comparar con otro. Al repetir la prueba, la app indica si tu móvil va mejor o peor que la vez anterior.
+
 ## Cómo leer las notas
 
 - **1000 puntos es la gama alta actual.** La referencia es la mediana de los cinco chips más rápidos del catálogo, así que sube cuando salen chips nuevos.
