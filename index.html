@@ -75,6 +75,10 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   #hw-band { grid-column: 1 / -1; } #bench-panel { height: 100%; } #bench-ctl { position: sticky; top: 0; bottom: auto; }
   #bench-matrix { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* Móvil alto: el índice aprovecha el hueco */
+@media (max-width: 639px) and (min-height: 760px) {
+  #score-ring { width: min(100%, 7.25rem); height: auto; aspect-ratio: 1; } #score-val { font-size: 1.6rem; }
+}
 /* Tableta y escritorio: el espacio se usa para leer mejor */
 @media (min-width: 640px) and (min-height: 760px) {
   #score-ring { width: 11rem; height: 11rem; } #score-val { font-size: 2.5rem; } #score-caption, #score-badge, #score-subline { font-size: 13px; } #score-badge { max-width: 130px; }
@@ -294,13 +298,13 @@ input[type="number"] { -moz-appearance: textfield; }
                   <button id="stage-go" type="button" class="hidden mt-2 px-3 py-1.5 rounded-lg bg-white text-zinc-950 text-[12px] font-semibold">Ver mi puesto</button>
                 </div>
                 <div class="absolute top-1.5 left-2 right-2 z-20 flex items-center justify-between gap-1 pointer-events-none">
-                  <span id="hud-left" class="text-[10.5px] font-mono text-zinc-400 uppercase tracking-wider truncate">LISTO</span>
+                  <span id="hud-left" class="text-[10.5px] font-mono text-zinc-400 uppercase tracking-wider truncate"></span>
                   <div class="flex items-center gap-1.5 shrink-0">
                     <button id="btn-stage-mode" type="button"
                       class="hidden pointer-events-auto px-1.5 py-[1px] rounded bg-white/10 hover:bg-white/20 text-[10px] font-mono text-zinc-200 uppercase tracking-wider border border-white/15 transition">
                       Gráfico
                     </button>
-                    <span id="hud-right" class="text-[10.5px] font-mono text-zinc-200 tnum shrink-0">—</span>
+                    <span id="hud-right" class="text-[10.5px] font-mono text-zinc-200 tnum shrink-0"></span>
                   </div>
                 </div>
               </div>
@@ -350,7 +354,7 @@ input[type="number"] { -moz-appearance: textfield; }
               <button type="button" role="switch" aria-checked="true"  data-stress-part="cpu" class="stress-toggle"><span class="st-dot"></span><span>CPU</span></button>
               <button type="button" role="switch" aria-checked="true"  data-stress-part="gpu" class="stress-toggle"><span class="st-dot"></span><span>GPU</span></button>
               <button type="button" role="switch" aria-checked="false" data-stress-part="ram" class="stress-toggle"><span class="st-dot"></span><span>RAM</span></button>
-              <button type="button" role="switch" aria-checked="false" data-stress-part="ufs" class="stress-toggle"><span class="st-dot"></span><span>UFS</span></button>
+              <button type="button" role="switch" aria-checked="false" data-stress-part="ufs" class="stress-toggle"><span class="st-dot"></span><span>Disco</span></button>
             </div>
           </div>
 
@@ -358,13 +362,13 @@ input[type="number"] { -moz-appearance: textfield; }
           <div class="flex items-center justify-between gap-2">
             <!-- Opciones de Suite Estándar -->
             <div id="opts-standard" class="flex items-center gap-1.5 min-w-0">
-              <button id="sw-optical" type="button" role="switch" aria-checked="false" aria-label="Activar óptica de cámara"
+              <button id="sw-optical" type="button" role="switch" aria-checked="false" aria-label="Medir la cámara"
                 class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-surface-850 transition">
                 <span class="ui-switch"><span class="ui-switch-knob"></span></span>
                 <span class="text-[12px] font-medium text-zinc-600 dark:text-zinc-300">Cámara</span>
               </button>
 
-              <button id="sw-mic" type="button" role="switch" aria-checked="false" aria-label="Activar prueba acústica de micrófono"
+              <button id="sw-mic" type="button" role="switch" aria-checked="false" aria-label="Medir el micrófono"
                 class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-surface-850 transition">
                 <span class="ui-switch"><span class="ui-switch-knob"></span></span>
                 <span class="text-[12px] font-medium text-zinc-600 dark:text-zinc-300">Mic</span>
@@ -421,7 +425,7 @@ input[type="number"] { -moz-appearance: textfield; }
             <option value="entry">Ref: Entrada</option>
             <option value="mid">Ref: Media</option>
             <option value="high">Ref: Alta</option>
-            <option value="flagship">Ref: Flagship</option>
+            <option value="flagship">Ref: Tope de gama</option>
             <option value="desktop">Ref: Pro / PC</option>
           </select>
         </div>
@@ -443,9 +447,9 @@ input[type="number"] { -moz-appearance: textfield; }
 
         <!-- Selector de instrumento de laboratorio -->
         <div class="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-zinc-200/70 dark:bg-surface-900 border border-black/[0.05] dark:border-white/[0.07] shrink-0">
-          <button type="button" data-lab="touch"  class="lab-btn py-1.5 rounded-md text-[12px] font-medium transition">Multitáctil</button>
+          <button type="button" data-lab="touch"  class="lab-btn py-1.5 rounded-md text-[12px] font-medium transition">Táctil</button>
           <button type="button" data-lab="mic"    class="lab-btn py-1.5 rounded-md text-[12px] font-medium transition">Micrófono</button>
-          <button type="button" data-lab="camera" class="lab-btn py-1.5 rounded-md text-[12px] font-medium transition">Óptica</button>
+          <button type="button" data-lab="camera" class="lab-btn py-1.5 rounded-md text-[12px] font-medium transition">Cámara</button>
         </div>
 
         <!-- LAB A: MULTITÁCTIL REAL -->
@@ -545,7 +549,7 @@ input[type="number"] { -moz-appearance: textfield; }
             </button>
             <label class="px-3 py-2 rounded-xl text-xs font-medium border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-surface-900 shrink-0 cursor-pointer transition">Foto<input type="file" data-photo accept="image/*" capture="environment" class="sr-only"></label>
             <button id="btn-cam-test" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 transition">
-              Probar sensor óptico
+              Probar cámara
             </button>
           </div>
         </div>
@@ -598,7 +602,7 @@ input[type="number"] { -moz-appearance: textfield; }
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
         </svg>
-        <span class="text-[11px] font-medium">Bench</span>
+        <span class="text-[11px] font-medium">Prueba</span>
       </button>
       <button type="button" data-view="pieces" class="nav-btn flex flex-col items-center justify-center gap-0.5 transition">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -616,7 +620,7 @@ input[type="number"] { -moz-appearance: textfield; }
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
         </svg>
-        <span class="text-[11px] font-medium">Equipos</span>
+        <span class="text-[11px] font-medium">Móviles</span>
       </button>
     </div>
   </nav>
@@ -651,7 +655,7 @@ input[type="number"] { -moz-appearance: textfield; }
   <!-- Notificaciones flotantes -->
   <div id="toast-root" class="fixed top-14 inset-x-0 z-50 flex flex-col items-center gap-1.5 px-3 pointer-events-none"></div>
 
-  <script type="application/json" id="seed">{"v":2,"updatedAt":"2026-12-31","checkedAt":"2026-12-31","source":"TechAPI (CC BY-SA 4.0) y fichas técnicas públicas","chips":{"Snapdragon 8 Elite Gen 6":{"cpu":"2xORYON4P@5+6xORYON4M@4","gpu":"Adreno 845@1.25"},"Snapdragon 8 Elite Extreme Gen 6":{"cpu":"2xORYON4P@5+6xORYON4M@4","gpu":"Adreno 850@1.45"},"Snapdragon 8 Elite Gen 5":{"cpu":"2xORYON3P@4.61+6xORYON3M@3.63","gpu":"Adreno 840@1.2"},"Snapdragon 8 Elite":{"cpu":"2xORYON2P@4.32+6xORYON2M@3.53","gpu":"Adreno 830@1.1"},"Snapdragon 8 Gen 3":{"cpu":"1xX4@3.3+3xA720@3.15+2xA720@2.96+2xA520@2.27","gpu":"Adreno 750@0.903"},"Snapdragon 8 Gen 2":{"cpu":"1xX3@3.2+2xA715@2.8+2xA710@2.8+3xA510@2","gpu":"Adreno 740@0.68"},"Snapdragon 8+ Gen 1":{"cpu":"1xX2@3.2+3xA710@2.75+4xA510@2","gpu":"Adreno 730@0.9"},"Snapdragon 8s Gen 4":{"cpu":"1xX4@3.2+3xA720@3+2xA720@2.8+2xA720@2","gpu":"Adreno 825@1.15"},"Snapdragon 8s Gen 3":{"cpu":"1xX4@3+4xA720@2.8+3xA520@2","gpu":"Adreno 735@1.1"},"Snapdragon 7+ Gen 3":{"cpu":"1xX4@2.8+4xA720@2.6+3xA520@1.9","gpu":"Adreno 732@0.95"},"Snapdragon 7+ Gen 2":{"cpu":"1xX2@2.91+3xA710@2.49+4xA510@1.8","gpu":"Adreno 725@0.58"},"Snapdragon 7 Gen 4":{"cpu":"1xA720@2.8+4xA720@2.4+3xA520@1.8","gpu":"Adreno 722@1.15"},"Snapdragon 7s Gen 3":{"cpu":"1xA720@2.5+3xA720@2.4+4xA520@1.8","gpu":"Adreno 810@1.05"},"Snapdragon 7s Gen 2":{"cpu":"4xA78@2.4+4xA55@1.95","gpu":"Adreno 710@0.94"},"Snapdragon 6 Gen 3":{"cpu":"4xA78@2.4+4xA55@1.8","gpu":"Adreno 710@0.94"},"Snapdragon 4 Gen 2":{"cpu":"2xA78@2.2+6xA55@2","gpu":"Adreno 613@0.955"},"Snapdragon 6s 4G Gen 2":{"cpu":"4xA73@2.9+4xA53@1.9","gpu":"Adreno 610@1.1"},"Dimensity 9600 Pro":{"cpu":"2xC2-ULTRA@4.55+3xC2-PREMIUM@4.35+3xC2-PRO@3.1","gpu":"Mali-G2 MC12@1.8"},"Dimensity 9500":{"cpu":"1xC1-ULTRA@4.21+3xC1-PREMIUM@3.5+4xC1-PRO@2.7","gpu":"Mali-G1 MC12@1.75"},"Dimensity 9400":{"cpu":"1xX925@3.62+3xX4@3.3+4xA720@2.4","gpu":"Mali-G925 MC12@1.612"},"Dimensity 9300":{"cpu":"1xX4@3.25+3xX4@2.85+4xA720@2","gpu":"Mali-G720 MC12@1.3"},"Dimensity 9200+":{"cpu":"1xX3@3.35+3xA715@3+4xA510@2","gpu":"Mali-G715 MC11@1.15"},"Dimensity 9000":{"cpu":"1xX2@3.05+3xA710@2.85+4xA510@1.8","gpu":"Mali-G710 MC10@0.85"},"Dimensity 8400 Ultra":{"cpu":"1xA725@3.25+3xA725@3+4xA725@2.1","gpu":"Mali-G720 MC7@1.3"},"Dimensity 8350":{"cpu":"1xA715@3.35+3xA715@3.2+4xA510@2.2","gpu":"Mali-G615 MC6@1.4"},"Dimensity 8300 Ultra":{"cpu":"1xA715@3.35+3xA715@3.2+4xA510@2.2","gpu":"Mali-G615 MC6@1.4"},"Dimensity 8020":{"cpu":"4xA78@2.6+4xA55@2","gpu":"Mali-G77 MC9@0.836"},"Dimensity 7400":{"cpu":"4xA78@2.6+4xA55@2","gpu":"Mali-G615 MC2@1.05"},"Dimensity 7300 Pro":{"cpu":"4xA78@2.5+4xA55@2","gpu":"Mali-G615 MC2@1.05"},"Dimensity 7300":{"cpu":"4xA78@2.5+4xA55@2","gpu":"Mali-G615 MC2@1.05"},"Dimensity 7200 Pro":{"cpu":"2xA715@2.8+6xA510@2","gpu":"Mali-G610 MC4@1.13"},"Dimensity 7200 Ultra":{"cpu":"2xA715@2.8+6xA510@2","gpu":"Mali-G610 MC4@1.13"},"Dimensity 1080":{"cpu":"2xA78@2.6+6xA55@2","gpu":"Mali-G68 MC4@0.9"},"Dimensity 6080":{"cpu":"2xA76@2.4+6xA55@2","gpu":"Mali-G57 MC2@0.95"},"Helio G99":{"cpu":"2xA76@2.2+6xA55@2","gpu":"Mali-G57 MC2@1.1"},"Helio G99 Ultra":{"cpu":"2xA76@2.2+6xA55@2","gpu":"Mali-G57 MC2@1.1"},"Helio G81 MT6769":{"cpu":"2xA75@2+6xA55@1.8","gpu":"Mali-G52 MC2@0.95"},"Unisoc T615":{"cpu":"2xA75@1.8+6xA55@1.6","gpu":"Mali-G57 MC1@0.85"},"Exynos 2600":{"cpu":"1xC1-ULTRA@3.8+3xC1-PRO@3.25+6xC1-PRO@2.75","gpu":"Xclipse 960@0.98"},"Exynos 2500":{"cpu":"1xX925@3.3+2xA725@2.74+5xA725@2.36+2xA520@1.8","gpu":"Xclipse 950@0.999"},"Exynos 2400":{"cpu":"1xX4@3.2+2xA720@2.9+3xA720@2.6+4xA520@1.95","gpu":"Xclipse 940@1.095"},"Exynos 2200":{"cpu":"1xX2@2.8+3xA710@2.52+4xA510@1.82","gpu":"Xclipse 920@1.306"},"Exynos 1680":{"cpu":"1xA720@2.9+4xA720@2.6+3xA520@1.95","gpu":"Xclipse 550@1.2"},"Exynos 1580":{"cpu":"1xA720@2.9+3xA720@2.6+4xA520@1.95","gpu":"Xclipse 540@1.3"},"Exynos 1480":{"cpu":"4xA78@2.75+4xA55@2","gpu":"Xclipse 530@1.3"},"Exynos 1380":{"cpu":"4xA78@2.4+4xA55@2","gpu":"Mali-G68 MC5@0.95"},"Exynos 1330":{"cpu":"2xA78@2.4+6xA55@2","gpu":"Mali-G68 MC2@0.95"},"Exynos 1280":{"cpu":"2xA78@2.4+6xA55@2","gpu":"Mali-G68 MC4@0.9"},"Tensor G6":{"cpu":"1xC1-ULTRA@4.11+4xC1-PRO@3.38+2xC1-PRO@2.65","gpu":"PowerVR CXTP-48-1536@1.286"},"Tensor G5":{"cpu":"1xX4@3.78+5xA725@3.05+2xA520@2.25","gpu":"PowerVR DXT-48-1536@1.1"},"Tensor G4":{"cpu":"1xX4@3.1+3xA720@2.6+4xA520@1.92","gpu":"Mali-G715 MC7@0.94"},"Tensor G3":{"cpu":"1xX3@2.91+4xA715@2.37+4xA510@1.7","gpu":"Mali-G715 MC7@0.89"},"Tensor G2":{"cpu":"2xX1@2.85+2xA78@2.35+4xA55@1.8","gpu":"Mali-G710 MC7@0.848"},"A20 Pro":{"cpu":"2xA20P@4.93+4xA20E@2.64","gpu":"Apple 7@1.62"},"A19 Pro":{"cpu":"2xA19P@4.26+4xA19E@2.6","gpu":"Apple 6@1.62"},"A19":{"cpu":"2xA19P@4.26+4xA19E@2.6","gpu":"Apple 5@1.62"},"A18 Pro":{"cpu":"2xA18P@4.04+4xA18E@2.42","gpu":"Apple 6@1.49"},"A18":{"cpu":"2xA18P@4.04+4xA18E@2.42","gpu":"Apple 5@1.49"},"A17 Pro":{"cpu":"2xA17P@3.78+4xA17E@2.11","gpu":"Apple 6@1.398"},"A16 Bionic":{"cpu":"2xA16P@3.46+4xA16E@2.02","gpu":"Apple 5@1.398"},"A15 Bionic":{"cpu":"2xA15P@3.24+4xA15E@2.02","gpu":"Apple 5@1.338"},"Snapdragon 8 Gen 5":{"cpu":"2xORYON3P@3.8+6xORYON3M@3.32","gpu":"Adreno 840@0.9"},"Snapdragon 7s Gen 4":{"cpu":"1xA720@2.7+3xA720@2.4+4xA520@1.8","gpu":"Adreno 810@1.1"},"Snapdragon 6 Gen 1":{"cpu":"4xA78@2.2+4xA55@1.8","gpu":"Adreno 710@0.7"},"Snapdragon 778G":{"cpu":"1xA78@2.4+3xA78@2.2+4xA55@1.9","gpu":"Adreno 642L@0.49"},"Snapdragon 695":{"cpu":"2xA78@2.2+6xA55@1.8","gpu":"Adreno 619@0.84"},"Snapdragon 680":{"cpu":"4xA73@2.4+4xA53@1.9","gpu":"Adreno 610@1.1"},"Snapdragon 685":{"cpu":"4xA73@2.8+4xA53@1.9","gpu":"Adreno 610@1.26"},"Snapdragon 8 Gen 1":{"cpu":"1xX2@3+3xA710@2.5+4xA510@1.8","gpu":"Adreno 730@0.818"},"Dimensity 9500s":{"cpu":"1xX925@3.73+3xX4@3.3+4xA720@2.4","gpu":"Mali-G925 MC12@1.612"},"Dimensity 9400+":{"cpu":"1xX925@3.73+3xX4@3.3+4xA720@2.4","gpu":"Mali-G925 MC12@1.612"},"Dimensity 9300+":{"cpu":"1xX4@3.4+3xX4@2.85+4xA720@2","gpu":"Mali-G720 MC12@1.3"},"Dimensity 8500":{"cpu":"1xA725@3.4+3xA725@3.2+4xA725@2.2","gpu":"Mali-G720 MC8@1.5"},"Dimensity 8450":{"cpu":"1xA725@3.25+3xA725@3+4xA725@2.1","gpu":"Mali-G720 MC7@1.3"},"Dimensity 8400":{"cpu":"1xA725@3.25+3xA725@3+4xA725@2.1","gpu":"Mali-G720 MC7@1.3"},"Dimensity 8300":{"cpu":"1xA715@3.35+3xA715@3.2+4xA510@2.2","gpu":"Mali-G615 MC6@1.4"},"Dimensity 8200":{"cpu":"1xA78@3.1+3xA78@3+4xA55@2","gpu":"Mali-G610 MC6@0.95"},"Dimensity 7200":{"cpu":"2xA715@2.8+6xA510@2","gpu":"Mali-G610 MC4@1.13"},"Dimensity 6300":{"cpu":"2xA76@2.4+6xA55@2","gpu":"Mali-G57 MC2@0.95"},"Helio G100":{"cpu":"2xA76@2.2+6xA55@2","gpu":"Mali-G57 MC2@1.1"},"Helio G200":{"cpu":"2xA76@2.2+6xA55@2","gpu":"Mali-G57 MC2@1.1"}},"devices":[
+  <script type="application/json" id="seed">{"v":2,"updatedAt":"2026-12-31","checkedAt":"2026-12-31","source":"TechAPI (CC BY-SA 4.0) y fichas técnicas públicas","chips":{"Snapdragon 8 Elite Gen 6":{"cpu":"2xORYON4P@5+6xORYON4M@4","gpu":"Adreno 845@1.25"},"Snapdragon 8 Elite Extreme Gen 6":{"cpu":"2xORYON4P@5+6xORYON4M@4","gpu":"Adreno 850@1.45"},"Snapdragon 8 Elite Gen 5":{"cpu":"2xORYON3P@4.61+6xORYON3M@3.63","gpu":"Adreno 840@1.2"},"Snapdragon 8 Elite":{"cpu":"2xORYON2P@4.32+6xORYON2M@3.53","gpu":"Adreno 830@1.1"},"Snapdragon 8 Gen 3":{"cpu":"1xX4@3.3+3xA720@3.15+2xA720@2.96+2xA520@2.27","gpu":"Adreno 750@0.903"},"Snapdragon 8 Gen 2":{"cpu":"1xX3@3.2+2xA715@2.8+2xA710@2.8+3xA510@2","gpu":"Adreno 740@0.68"},"Snapdragon 8+ Gen 1":{"cpu":"1xX2@3.2+3xA710@2.75+4xA510@2","gpu":"Adreno 730@0.9"},"Snapdragon 8s Gen 4":{"cpu":"1xX4@3.2+3xA720@3+2xA720@2.8+2xA720@2","gpu":"Adreno 825@1.15"},"Snapdragon 8s Gen 3":{"cpu":"1xX4@3+4xA720@2.8+3xA520@2","gpu":"Adreno 735@1.1"},"Snapdragon 7+ Gen 3":{"cpu":"1xX4@2.8+4xA720@2.6+3xA520@1.9","gpu":"Adreno 732@0.95"},"Snapdragon 7+ Gen 2":{"cpu":"1xX2@2.91+3xA710@2.49+4xA510@1.8","gpu":"Adreno 725@0.58"},"Snapdragon 7 Gen 4":{"cpu":"1xA720@2.8+4xA720@2.4+3xA520@1.8","gpu":"Adreno 722@1.15"},"Snapdragon 7s Gen 3":{"cpu":"1xA720@2.5+3xA720@2.4+4xA520@1.8","gpu":"Adreno 810@1.05"},"Snapdragon 7s Gen 2":{"cpu":"4xA78@2.4+4xA55@1.95","gpu":"Adreno 710@0.94"},"Snapdragon 6 Gen 3":{"cpu":"4xA78@2.4+4xA55@1.8","gpu":"Adreno 710@0.94"},"Snapdragon 4 Gen 2":{"cpu":"2xA78@2.2+6xA55@2","gpu":"Adreno 613@0.955"},"Snapdragon 6s 4G Gen 2":{"cpu":"4xA73@2.9+4xA53@1.9","gpu":"Adreno 610@1.1"},"Dimensity 9600 Pro":{"cpu":"2xC2-ULTRA@4.55+3xC2-PREMIUM@4.35+3xC2-PRO@3.1","gpu":"Mali-G2 MC12@1.8"},"Dimensity 9500":{"cpu":"1xC1-ULTRA@4.21+3xC1-PREMIUM@3.5+4xC1-PRO@2.7","gpu":"Mali-G1 MC12@1.75"},"Dimensity 9400":{"cpu":"1xX925@3.62+3xX4@3.3+4xA720@2.4","gpu":"Mali-G925 MC12@1.612"},"Dimensity 9300":{"cpu":"1xX4@3.25+3xX4@2.85+4xA720@2","gpu":"Mali-G720 MC12@1.3"},"Dimensity 9200+":{"cpu":"1xX3@3.35+3xA715@3+4xA510@2","gpu":"Mali-G715 MC11@1.15"},"Dimensity 9000":{"cpu":"1xX2@3.05+3xA710@2.85+4xA510@1.8","gpu":"Mali-G710 MC10@0.85"},"Dimensity 8400 Ultra":{"cpu":"1xA725@3.25+3xA725@3+4xA725@2.1","gpu":"Mali-G720 MC7@1.3"},"Dimensity 8350":{"cpu":"1xA715@3.35+3xA715@3.2+4xA510@2.2","gpu":"Mali-G615 MC6@1.4"},"Dimensity 8300 Ultra":{"cpu":"1xA715@3.35+3xA715@3.2+4xA510@2.2","gpu":"Mali-G615 MC6@1.4"},"Dimensity 8020":{"cpu":"4xA78@2.6+4xA55@2","gpu":"Mali-G77 MC9@0.836"},"Dimensity 7400":{"cpu":"4xA78@2.6+4xA55@2","gpu":"Mali-G615 MC2@1.05"},"Dimensity 7300 Pro":{"cpu":"4xA78@2.5+4xA55@2","gpu":"Mali-G615 MC2@1.05"},"Dimensity 7300":{"cpu":"4xA78@2.5+4xA55@2","gpu":"Mali-G615 MC2@1.05"},"Dimensity 7200 Pro":{"cpu":"2xA715@2.8+6xA510@2","gpu":"Mali-G610 MC4@1.13"},"Dimensity 7200 Ultra":{"cpu":"2xA715@2.8+6xA510@2","gpu":"Mali-G610 MC4@1.13"},"Dimensity 1080":{"cpu":"2xA78@2.6+6xA55@2","gpu":"Mali-G68 MC4@0.9"},"Dimensity 6080":{"cpu":"2xA76@2.4+6xA55@2","gpu":"Mali-G57 MC2@0.95"},"Helio G99":{"cpu":"2xA76@2.2+6xA55@2","gpu":"Mali-G57 MC2@1.1"},"Helio G99 Ultra":{"cpu":"2xA76@2.2+6xA55@2","gpu":"Mali-G57 MC2@1.1"},"Helio G81 MT6769":{"cpu":"2xA75@2+6xA55@1.8","gpu":"Mali-G52 MC2@0.95"},"Unisoc T615":{"cpu":"2xA75@1.8+6xA55@1.6","gpu":"Mali-G57 MC1@0.85"},"Exynos 2600":{"cpu":"1xC1-ULTRA@3.8+3xC1-PRO@3.25+6xC1-PRO@2.75","gpu":"Xclipse 960@0.98"},"Exynos 2500":{"cpu":"1xX925@3.3+2xA725@2.74+5xA725@2.36+2xA520@1.8","gpu":"Xclipse 950@0.999"},"Exynos 2400":{"cpu":"1xX4@3.2+2xA720@2.9+3xA720@2.6+4xA520@1.95","gpu":"Xclipse 940@1.095"},"Exynos 2200":{"cpu":"1xX2@2.8+3xA710@2.52+4xA510@1.82","gpu":"Xclipse 920@1.306"},"Exynos 1680":{"cpu":"1xA720@2.9+4xA720@2.6+3xA520@1.95","gpu":"Xclipse 550@1.2"},"Exynos 1580":{"cpu":"1xA720@2.9+3xA720@2.6+4xA520@1.95","gpu":"Xclipse 540@1.3"},"Exynos 1480":{"cpu":"4xA78@2.75+4xA55@2","gpu":"Xclipse 530@1.3"},"Exynos 1380":{"cpu":"4xA78@2.4+4xA55@2","gpu":"Mali-G68 MC5@0.95"},"Exynos 1330":{"cpu":"2xA78@2.4+6xA55@2","gpu":"Mali-G68 MC2@0.95"},"Exynos 1280":{"cpu":"2xA78@2.4+6xA55@2","gpu":"Mali-G68 MC4@0.9"},"Tensor G6":{"cpu":"1xC1-ULTRA@4.11+4xC1-PRO@3.38+2xC1-PRO@2.65","gpu":"PowerVR CXTP-48-1536@1.286"},"Tensor G5":{"cpu":"1xX4@3.78+5xA725@3.05+2xA520@2.25","gpu":"PowerVR DXT-48-1536@1.1"},"Tensor G4":{"cpu":"1xX4@3.1+3xA720@2.6+4xA520@1.92","gpu":"Mali-G715 MC7@0.94"},"Tensor G3":{"cpu":"1xX3@2.91+4xA715@2.37+4xA510@1.7","gpu":"Mali-G715 MC7@0.89"},"Tensor G2":{"cpu":"2xX1@2.85+2xA78@2.35+4xA55@1.8","gpu":"Mali-G710 MC7@0.848"},"A20 Pro":{"cpu":"2xA20P@4.93+4xA20E@2.64","gpu":"Apple 7@1.62"},"A19 Pro":{"cpu":"2xA19P@4.26+4xA19E@2.6","gpu":"Apple 6@1.62"},"A19":{"cpu":"2xA19P@4.26+4xA19E@2.6","gpu":"Apple 5@1.62"},"A18 Pro":{"cpu":"2xA18P@4.04+4xA18E@2.42","gpu":"Apple 6@1.49"},"A18":{"cpu":"2xA18P@4.04+4xA18E@2.42","gpu":"Apple 5@1.49"},"A17 Pro":{"cpu":"2xA17P@3.78+4xA17E@2.11","gpu":"Apple 6@1.398"},"A16 Bionic":{"cpu":"2xA16P@3.46+4xA16E@2.02","gpu":"Apple 5@1.398"},"A15 Bionic":{"cpu":"2xA15P@3.24+4xA15E@2.02","gpu":"Apple 5@1.338"},"Snapdragon 8 Gen 5":{"cpu":"2xORYON3P@3.8+6xORYON3M@3.32","gpu":"Adreno 840@0.9"},"Snapdragon 7s Gen 4":{"cpu":"1xA720@2.7+3xA720@2.4+4xA520@1.8","gpu":"Adreno 810@1.1"},"Snapdragon 6 Gen 1":{"cpu":"4xA78@2.2+4xA55@1.8","gpu":"Adreno 710@0.7"},"Snapdragon 778G":{"cpu":"1xA78@2.4+3xA78@2.2+4xA55@1.9","gpu":"Adreno 642L@0.49"},"Snapdragon 695":{"cpu":"2xA78@2.2+6xA55@1.8","gpu":"Adreno 619@0.84"},"Snapdragon 680":{"cpu":"4xA73@2.4+4xA53@1.9","gpu":"Adreno 610@1.1"},"Snapdragon 685":{"cpu":"4xA73@2.8+4xA53@1.9","gpu":"Adreno 610@1.26"},"Snapdragon 8 Gen 1":{"cpu":"1xX2@3+3xA710@2.5+4xA510@1.8","gpu":"Adreno 730@0.818"},"Dimensity 9500s":{"cpu":"1xX925@3.73+3xX4@3.3+4xA720@2.4","gpu":"Mali-G925 MC12@1.612"},"Dimensity 9400+":{"cpu":"1xX925@3.73+3xX4@3.3+4xA720@2.4","gpu":"Mali-G925 MC12@1.612"},"Dimensity 9300+":{"cpu":"1xX4@3.4+3xX4@2.85+4xA720@2","gpu":"Mali-G720 MC12@1.3"},"Dimensity 8500":{"cpu":"1xA725@3.4+3xA725@3.2+4xA725@2.2","gpu":"Mali-G720 MC8@1.5"},"Dimensity 8450":{"cpu":"1xA725@3.25+3xA725@3+4xA725@2.1","gpu":"Mali-G720 MC7@1.3"},"Dimensity 8400":{"cpu":"1xA725@3.25+3xA725@3+4xA725@2.1","gpu":"Mali-G720 MC7@1.3"},"Dimensity 8300":{"cpu":"1xA715@3.35+3xA715@3.2+4xA510@2.2","gpu":"Mali-G615 MC6@1.4"},"Dimensity 8200":{"cpu":"1xA78@3.1+3xA78@3+4xA55@2","gpu":"Mali-G610 MC6@0.95"},"Dimensity 7200":{"cpu":"2xA715@2.8+6xA510@2","gpu":"Mali-G610 MC4@1.13"},"Dimensity 6300":{"cpu":"2xA76@2.4+6xA55@2","gpu":"Mali-G57 MC2@0.95"},"Helio G100":{"cpu":"2xA76@2.2+6xA55@2","gpu":"Mali-G57 MC2@1.1"},"Helio G200":{"cpu":"2xA76@2.2+6xA55@2","gpu":"Mali-G57 MC2@1.1"},"Helio G85":{"cpu":"2xA75@2+6xA55@1.8","gpu":"Mali-G52 MC2@1"},"Helio G88":{"cpu":"2xA75@2+6xA55@1.8","gpu":"Mali-G52 MC2@1"},"Unisoc T606":{"cpu":"2xA75@1.6+6xA55@1.6","gpu":"Mali-G57 MC1@0.65"},"Snapdragon 7 Gen 3":{"cpu":"1xA715@2.63+3xA715@2.4+4xA510@1.8","gpu":"Adreno 720@0.95"}},"devices":[
 {"id":"iphone-17e","n":"iPhone 17e","b":"Apple","c":"A19","y":2026,"scr":"390x844"},
 {"id":"iphone-18-pro","n":"iPhone 18 Pro","b":"Apple","c":"A20 Pro","y":2026},
 {"id":"iphone-18-pro-max","n":"iPhone 18 Pro Max","b":"Apple","c":"A20 Pro","y":2026},
@@ -731,6 +735,8 @@ input[type="number"] { -moz-appearance: textfield; }
 {"id":"vivo-x300-pro","n":"vivo X300 Pro","b":"vivo","c":"Dimensity 9500","y":2025},
 {"id":"y400-t","n":"vivo Y400","b":"vivo","c":"Snapdragon 4 Gen 2","y":2025,"slug":"snapdragon-4-gen-2"},
 {"id":"poco-f7","n":"Poco F7","b":"Xiaomi","c":"Snapdragon 8s Gen 4","y":2025},
+{"id":"poco-f7-pro","n":"Poco F7 Pro","b":"Xiaomi","c":"Snapdragon 8 Gen 3","y":2025},
+{"id":"poco-f7-ultra","n":"Poco F7 Ultra","b":"Xiaomi","c":"Snapdragon 8 Elite","y":2025},
 {"id":"poco-x7-pro","n":"Poco X7 Pro","b":"Xiaomi","c":"Dimensity 8400 Ultra","y":2025},
 {"id":"redmi-note-14-4g","n":"Redmi Note 14 4G","b":"Xiaomi","c":"Helio G99 Ultra","y":2025},
 {"id":"15ultra-t","n":"Xiaomi 15 Ultra","b":"Xiaomi","c":"Snapdragon 8 Elite","y":2025,"slug":"snapdragon-8-elite"},
@@ -741,13 +747,23 @@ input[type="number"] { -moz-appearance: textfield; }
 {"id":"iphone-16-plus","n":"iPhone 16 Plus","b":"Apple","c":"A18","y":2024,"scr":"430x932"},
 {"id":"iphone-16-pro","n":"iPhone 16 Pro","b":"Apple","c":"A18 Pro","y":2024,"scr":"402x874"},
 {"id":"iphone-16-pro-max","n":"iPhone 16 Pro Max","b":"Apple","c":"A18 Pro","y":2024,"scr":"440x956"},
+{"id":"rog-phone-8-pro","n":"ROG Phone 8 Pro","b":"Asus","c":"Snapdragon 8 Gen 3","y":2024},
+{"id":"rog-phone-9","n":"ROG Phone 9","b":"Asus","c":"Snapdragon 8 Elite","y":2024},
+{"id":"rog-phone-9-pro","n":"ROG Phone 9 Pro","b":"Asus","c":"Snapdragon 8 Elite","y":2024},
 {"id":"zenfone-11-ultra","n":"Zenfone 11 Ultra","b":"Asus","c":"Snapdragon 8 Gen 3","y":2024},
 {"id":"pixel-8a","n":"Pixel 8a","b":"Google","c":"Tensor G3","y":2024},
 {"id":"pixel-9","n":"Pixel 9","b":"Google","c":"Tensor G4","y":2024},
 {"id":"pixel-9-pro","n":"Pixel 9 Pro","b":"Google","c":"Tensor G4","y":2024},
+{"id":"pixel-9-pro-fold","n":"Pixel 9 Pro Fold","b":"Google","c":"Tensor G4","y":2024},
 {"id":"pixel-9-pro-xl","n":"Pixel 9 Pro XL","b":"Google","c":"Tensor G4","y":2024},
+{"id":"honor-200-pro","n":"Honor 200 Pro","b":"Honor","c":"Snapdragon 8s Gen 3","y":2024},
 {"id":"honor-magic6-pro","n":"Honor Magic6 Pro","b":"Honor","c":"Snapdragon 8 Gen 3","y":2024},
 {"id":"honor-magic7-pro","n":"Honor Magic7 Pro","b":"Honor","c":"Snapdragon 8 Elite","y":2024},
+{"id":"honor-x9b","n":"Honor X9b","b":"Honor","c":"Snapdragon 6 Gen 1","y":2024},
+{"id":"moto-e14","n":"Moto E14","b":"Motorola","c":"Unisoc T606","y":2024},
+{"id":"motorola-edge-50-neo","n":"Motorola Edge 50 Neo","b":"Motorola","c":"Dimensity 7300","y":2024},
+{"id":"motorola-edge-50-pro","n":"Motorola Edge 50 Pro","b":"Motorola","c":"Snapdragon 7 Gen 3","y":2024},
+{"id":"motorola-edge-50-ultra","n":"Motorola Edge 50 Ultra","b":"Motorola","c":"Snapdragon 8s Gen 3","y":2024},
 {"id":"motorola-razr-50-ultra","n":"Motorola Razr 50 Ultra","b":"Motorola","c":"Snapdragon 8s Gen 3","y":2024},
 {"id":"cmf-phone-1","n":"CMF Phone 1","b":"Nothing","c":"Dimensity 7300","y":2024,"codes":["A015"]},
 {"id":"nothing-phone-2a","n":"Nothing Phone (2a)","b":"Nothing","c":"Dimensity 7200 Pro","y":2024,"codes":["A142"]},
@@ -755,13 +771,17 @@ input[type="number"] { -moz-appearance: textfield; }
 {"id":"oneplus-13","n":"OnePlus 13","b":"OnePlus","c":"Snapdragon 8 Elite","y":2024,"codes":["CPH2653"]},
 {"id":"oneplus-ace-5-pro","n":"OnePlus Ace 5 Pro","b":"OnePlus","c":"Snapdragon 8 Elite","y":2024},
 {"id":"oneplus-nord-4","n":"OnePlus Nord 4","b":"OnePlus","c":"Snapdragon 7+ Gen 3","y":2024},
+{"id":"oppo-find-x7","n":"Oppo Find X7","b":"Oppo","c":"Dimensity 9300","y":2024},
 {"id":"oppo-find-x7-ultra","n":"Oppo Find X7 Ultra","b":"Oppo","c":"Snapdragon 8 Gen 3","y":2024},
 {"id":"oppo-find-x8-pro","n":"Oppo Find X8 Pro","b":"Oppo","c":"Dimensity 9400","y":2024},
 {"id":"realme-gt-7-pro","n":"Realme GT 7 Pro","b":"Realme","c":"Snapdragon 8 Elite","y":2024},
+{"id":"galaxy-a06","n":"Galaxy A06","b":"Samsung","c":"Helio G85","y":2024,"codes":["SM-A065F","SM-A065M"]},
+{"id":"galaxy-a16","n":"Galaxy A16","b":"Samsung","c":"Dimensity 6300","y":2024,"codes":["SM-A166B","SM-A166U","SM-A166P","SM-A166M"]},
 {"id":"galaxy-a35","n":"Galaxy A35","b":"Samsung","c":"Exynos 1380","y":2024,"codes":["SM-A356"]},
 {"id":"galaxy-a55","n":"Galaxy A55","b":"Samsung","c":"Exynos 1480","y":2024,"codes":["SM-A556"]},
 {"id":"galaxy-s24","n":"Galaxy S24","b":"Samsung","c":"Snapdragon 8 Gen 3","y":2024,"codes":["SM-S921"]},
 {"id":"galaxy-s24-exynos","n":"Galaxy S24 (Exynos)","b":"Samsung","c":"Exynos 2400","y":2024,"codes":["SM-S921B"]},
+{"id":"galaxy-s24-fe","n":"Galaxy S24 FE","b":"Samsung","c":"Exynos 2400","y":2024,"codes":["SM-S721B","SM-S721U","SM-S721U1","SM-S721N","SM-S7210"]},
 {"id":"galaxy-s24-ultra","n":"Galaxy S24 Ultra","b":"Samsung","c":"Snapdragon 8 Gen 3","y":2024,"codes":["SM-S928"]},
 {"id":"galaxy-s24-plus","n":"Galaxy S24+","b":"Samsung","c":"Snapdragon 8 Gen 3","y":2024,"codes":["SM-S926"]},
 {"id":"galaxy-s24-plus-exynos","n":"Galaxy S24+ (Exynos)","b":"Samsung","c":"Exynos 2400","y":2024,"codes":["SM-S926B"]},
@@ -856,7 +876,7 @@ input[type="number"] { -moz-appearance: textfield; }
   const SEED = JSON.parse(document.getElementById('seed').textContent);
 
   // Versión de los núcleos de medida: los resultados de otra versión no son comparables y se descartan.
-  const REV = 3, VERSION = '1.1';
+  const REV = 3, VERSION = '1.2';
   // flag = valor bruto que equivale a 1000 puntos (gama alta actual). La CPU usa la mediana del Top 10 del catálogo.
   const PERF = { entry: 0.22, mid: 0.38, high: 0.62, flagship: 1, desktop: 1.3 };
   const HWIO = { entry: 0.5, mid: 0.7, high: 0.9, flagship: 1, desktop: 1.1 };
@@ -871,7 +891,7 @@ input[type="number"] { -moz-appearance: textfield; }
     { id: 'network',   name: 'Red',                short: 'Red',     icon: 'network',   group: 'io',   w: 0,  unit: 'Mbps',    dec: 0, flag: 200, tiers: { entry: 0.12, mid: 0.3, high: 0.6, flagship: 1, desktop: 1.2 }, desc: 'Latencia y descarga. Es tu conexión de ahora mismo, así que no cuenta para el índice.' },
     { id: 'camera',    name: 'Cámara',             short: 'Cámara',  icon: 'camera',    group: 'io',   w: 1,  unit: 'MP vídeo',dec: 1, flag: 8.3, tiers: HWIO, desc: 'Abre la cámara a máxima resolución y mide FPS reales, lentes, zoom, flash y tiempo de arranque.' },
     { id: 'mic',       name: 'Altavoz y micro',    short: 'Mic',     icon: 'mic',       group: 'io',   w: 1,  unit: 'dB',      dec: 0, flag: 50,  tiers: HWIO, desc: 'Emite cuatro pitidos breves y mide cuánto destacan sobre el ruido de fondo. Necesita volumen de medios.' },
-    { id: 'touch',     name: 'Táctil',             short: 'Táctil',  icon: 'touch',     group: 'io',   w: 1,  unit: 'Hz',      dec: 0, flag: 120, tiers: HWIO, desc: 'Frecuencia de muestreo medida en el Lab.' },
+    { id: 'touch',     name: 'Táctil',             short: 'Táctil',  icon: 'touch',     group: 'io',   w: 1,  unit: 'Hz',      dec: 0, flag: 120, tiers: HWIO, desc: 'Muestras por segundo de la pantalla táctil y dedos que reconoce a la vez.' },
     { id: 'sensors',   name: 'Audio y sensores',   short: 'Audio',   icon: 'sensors',   group: 'io',   w: 1,  unit: '× RT',    dec: 0, flag: 400, tiers: PERF, desc: 'Procesado de audio frente al tiempo real, batería, vibración y sensores de movimiento.' }
   ];
   const TEST = Object.fromEntries(TESTS.map(t => [t.id, t]));
@@ -955,7 +975,7 @@ input[type="number"] { -moz-appearance: textfield; }
     return { cpu: cpu.join('+'), gpu };
   }
 
-  const TIER_NAMES = { entry: 'Entrada', mid: 'Media', high: 'Alta', flagship: 'Flagship', desktop: 'Pro / PC' };
+  const TIER_NAMES = { entry: 'Entrada', mid: 'Media', high: 'Alta', flagship: 'Tope de gama', desktop: 'Pro / PC' };
 
   /* ---------- Utilidades ---------- */
   function loadStore(k, def) {
@@ -1012,6 +1032,8 @@ input[type="number"] { -moz-appearance: textfield; }
   }
 
   /* ---------- Catálogo ---------- */
+  // La marca forma parte de la clave: «OnePlus 15» y «Xiaomi 15» son móviles distintos
+  const phoneKey = (s, b) => `${String(b).toUpperCase()}:` + String(s).toUpperCase().replace(/^(SAMSUNG|GOOGLE|XIAOMI|ONEPLUS|OPPO|VIVO|HONOR|MOTOROLA|SONY|NOTHING|ASUS|REALME|HUAWEI|ZTE|HMD|TECNO|INFINIX)\s+/, '').replace(/\b[45]G\b/g, '').replace(/PLUS/g, '+').replace(/[^A-Z0-9+]/g, '');
   // Todo lo que llega de fuera se valida: un catálogo dañado nunca sustituye al bueno.
   function cleanCatalog(raw) {
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.devices) || !raw.chips || typeof raw.chips !== 'object' || !parseDay(raw.updatedAt)) return null;
@@ -1047,8 +1069,8 @@ input[type="number"] { -moz-appearance: textfield; }
   const seedCatalog = cleanCatalog(SEED);
   let catalog = seedCatalog;
   let catalogOrigin = 'incrustado';
+  const moved = {}; // identificadores de móviles que antes venían de la actualización y ahora trae el archivo
   let flags = null;
-  const newer = (a, b) => (a.updatedAt + a.checkedAt) >= (b.updatedAt + b.checkedAt);
   // Gama alta actual = mediana de los cinco chips más rápidos del catálogo. Sube sola cuando entran chips nuevos.
   function rebuildFlags() {
     const chips = [...new Map(catalog.devices.map(d => [`${d.c}|${d.g}`, d])).values()];
@@ -1059,8 +1081,15 @@ input[type="number"] { -moz-appearance: textfield; }
   // Cualquier valor del catálogo o medido, en puntos: 1000 = gama alta actual
   const pts = (k, d) => (d && d[k] ? Math.round(1000 * d[k] / (k === 'gpu' || k === 'ai' ? flags[k][d.api] : flags[k])) : null);
   {
+    // Lo guardado en el navegador completa el catálogo del archivo, nunca lo tapa: si se publica una versión
+    // nueva de la página, sus fichas mandan y los móviles que ya había traído la actualización se conservan
     const cached = cleanCatalog(loadStore(KEYS.REF_DB, null));
-    if (cached && newer(cached, catalog)) { catalog = cached; catalogOrigin = 'guardado'; }
+    if (cached) {
+      const own = new Map(catalog.devices.map(d => [phoneKey(d.n, d.b), d.id])), late = (a, b) => (a > b ? a : b);
+      const extra = cached.devices.filter(d => { const id = own.get(phoneKey(d.n, d.b)); if (id && id !== d.id) moved[d.id] = id; return !id; });
+      const both = cleanCatalog({ ...cached, updatedAt: late(cached.updatedAt, catalog.updatedAt), checkedAt: late(cached.checkedAt, catalog.checkedAt), source: catalog.source, chips: { ...cached.chips, ...catalog.chips }, devices: [...catalog.devices, ...extra] });
+      if (both) { catalog = both; catalogOrigin = 'guardado'; }
+    }
     rebuildFlags();
   }
   const rawOpts = loadStore(KEYS.OPTS, { camera: true, mic: true });
@@ -1093,7 +1122,7 @@ input[type="number"] { -moz-appearance: textfield; }
     optCamera: savedOpts.camera !== false,
     optMic: savedOpts.mic !== false,
     hw: {},
-    myDevice: loadStore('ob7_mydevice', null),
+    myDevice: (id => moved[id] || id)(loadStore('ob7_mydevice', null)),
     media: null,
     pgroup: 'core',
     labTab: 'touch',
@@ -1277,7 +1306,8 @@ input[type="number"] { -moz-appearance: textfield; }
   }
 
   function drawWave() {
-    const c = document.getElementById('wave-canvas');
+    const c = document.getElementById('wave-canvas'), idle = !state.running && state.wave.length < 2, strip = c && c.parentElement;
+    if (strip && strip.classList.contains('hidden') !== idle) { strip.classList.toggle('hidden', idle); if (!idle) { resizeCanvases(); return; } }
     if (!c || c.width < 10) return;
     const ctx = c.getContext('2d');
     if (!ctx) return;
@@ -2362,7 +2392,7 @@ input[type="number"] { -moz-appearance: textfield; }
   }
   function standingText() {
     const m = measured(), p = m && placeOf('cpu', m.cpu);
-    if (!p) return 'Consulta Piezas y Equipos para ver el detalle.';
+    if (!p) return 'Mira Piezas y Móviles para ver el detalle.';
     return `Puesto ${p.pos} de ${p.total} en CPU`;
   }
   function showDone(title) {
@@ -2382,12 +2412,12 @@ input[type="number"] { -moz-appearance: textfield; }
     const cfg = state.stressCfg;
     const activeParts = ['cpu', 'gpu', 'ram', 'ufs'].filter(k => cfg.parts[k]);
     if (activeParts.length === 0) {
-      toast('Selecciona al menos un componente (CPU, GPU, RAM o UFS).');
+      toast('Selecciona al menos un componente (CPU, GPU, RAM o disco).');
       return;
     }
 
     const targetSec = cfg.endless ? 0 : Math.max(10, Math.min(3600, parseInt(cfg.seconds, 10) || 60));
-    const partLabels = { cpu: 'CPU', gpu: 'GPU', ram: 'RAM', ufs: 'UFS' };
+    const partLabels = { cpu: 'CPU', gpu: 'GPU', ram: 'RAM', ufs: 'Disco' };
     const partLoad = { cpu: 0.38, gpu: 0.48, ram: 0.14, ufs: 0.16 };
     const partWeights = { cpu: 0.34, gpu: 0.38, ram: 0.14, ufs: 0.14 };
 
@@ -2755,7 +2785,7 @@ input[type="number"] { -moz-appearance: textfield; }
     if (!idx) { $('score-val').textContent = '—'; $('score-badge').textContent = 'Listo'; $('score-subline').textContent = '1000 = gama alta'; setArc(0, '#0071e3'); return; }
     $('score-val').textContent = fmt(idx);
     $('score-badge').textContent = idx >= 850 ? 'Gama alta' : idx >= 550 ? 'Media-alta' : idx >= 330 ? 'Gama media' : 'Entrada';
-    $('score-subline').textContent = `Core ${fmt(indexOf(res, 'core'))} · I/O ${fmt(indexOf(res, 'io'))}`;
+    $('score-subline').textContent = `Chip ${fmt(indexOf(res, 'core'))} · Resto ${fmt(indexOf(res, 'io'))}`;
     setArc(Math.min(100, idx / 10), '#0071e3');
   }
 
@@ -2794,7 +2824,7 @@ input[type="number"] { -moz-appearance: textfield; }
     const any = TESTS.some(t => scoreOf(t.id, results));
     $('pieces-verdict').textContent = !any ? 'Sin pruebas todavía' : low.length ? `${low.length} por debajo: ${low.map(t => t.short).join(', ')}` : 'Todo dentro de lo esperado';
     $('pieces-dot').style.background = !any ? '#a1a1aa' : low.length ? '#f59e0b' : '#10b981';
-    $('pieces-sub').textContent = `Comparado con la gama ${TIER_NAMES[activeTier()].toLowerCase()}`;
+    $('pieces-sub').textContent = `Comparado con: ${TIER_NAMES[activeTier()].toLowerCase()}`;
     $('tier-select').value = state.tier;
   }
   function openPieceModal(id) {
@@ -2836,8 +2866,8 @@ input[type="number"] { -moz-appearance: textfield; }
     ai:      { key: 'ai',  hint: '' }
   };
   const lastYear = () => Math.max(...catalog.devices.map(d => d.y));
-  const BUILD = '2026-12-31';
-  const isNew = d => !!d.add && d.add > BUILD && daysSince(d.add) <= 60;
+  // «add» solo lo llevan los móviles que ha traído la actualización
+  const isNew = d => !!d.add && daysSince(d.add) <= 60;
   const gpuApi = () => state.gpuApi || myApi();
   const inTable = (d, key) => d[key] && (!byApi(key) || d.api === gpuApi());
   function compareList() {
@@ -2845,22 +2875,40 @@ input[type="number"] { -moz-appearance: textfield; }
     const hit = d => `${d.b} ${d.n} ${d.c}`.toLowerCase().includes(q);
     if (state.cat === 'news' && !q) {
       const y = lastYear(), l = catalog.devices.filter(d => d[key] || d.est === 'none'), n = l.filter(d => isNew(d) || d.y === y).length;
-      return l.filter(d => isNew(d) || d.y >= (n < 12 ? y - 1 : y)).sort((a, b) => isNew(b) - isNew(a) || (isNew(a) ? b.add.localeCompare(a.add) : 0) || b.y - a.y || b.cpu - a.cpu);
+      return l.filter(d => isNew(d) || d.y >= (n < 12 ? y - 1 : y)).sort((a, b) => b.y - a.y || isNew(b) - isNew(a) || b.cpu - a.cpu);
     }
     const all = me && (q || inTable(me, key)) ? [...catalog.devices, me] : catalog.devices;
     let l = q ? all.filter(hit) : all.filter(d => inTable(d, key));
     if (!q && state.cat === 'similar') {
       const own = me && me.cpu ? me : myStanding(), ref = own ? own.cpu : flags.cpu * PERF[activeTier()];
-      l = [...l].sort((a, b) => Math.abs(Math.log(a.cpu / ref)) - Math.abs(Math.log(b.cpu / ref))).slice(0, 19);
+      l = byChip([...l].sort((a, b) => Math.abs(Math.log(a.cpu / ref)) - Math.abs(Math.log(b.cpu / ref)))).slice(0, 15);
     }
-    return [...l].sort((a, b) => (b[key] || 0) - (a[key] || 0) || (b.me ? 1 : 0) - (a.me ? 1 : 0));
+    const order = [...l].sort((a, b) => (b[key] || 0) - (a[key] || 0) || (b.me ? 1 : 0) - (a.me ? 1 : 0));
+    return q || state.cat === 'similar' ? order : byChip(order);
+  }
+  // Los móviles con el mismo chip esperan la misma nota: ocupan una sola fila en vez de repetirla veinte veces
+  const KNOWN = ['Samsung', 'Apple', 'Google', 'Xiaomi', 'OnePlus', 'Nothing', 'Motorola', 'Honor'];
+  const fame = b => (KNOWN.indexOf(b) + 1) || 99;
+  const chipId = d => `chip:${d.c}|${d.g}`;
+  function chipGroup(id) {
+    return catalog.devices.filter(d => d.cpu && chipId(d) === id).sort((a, b) => (b.id === state.myDevice) - (a.id === state.myDevice) || b.y - a.y || fame(a.b) - fame(b.b) || a.n.localeCompare(b.n, 'es', { numeric: true }));
+  }
+  function byChip(l) {
+    const seen = new Set(), out = [];
+    l.forEach(d => {
+      const id = d.me ? '' : chipId(d); if (id && seen.has(id)) return;
+      seen.add(id);
+      const g = d.me ? [] : chipGroup(id);
+      out.push(g.length > 1 ? { ...g[0], group: id, ids: g.map(x => x.id) } : d);
+    });
+    return out;
   }
   const lowScreen = window.matchMedia('(max-height: 600px)');
   function renderCompare() {
     const list = compareList(), { key, hint } = CATS[state.cat], board = $('leaderboard');
     const h = board.clientHeight || 360, per = lowScreen.matches ? 8 : Math.max(4, Math.floor(h / 52));
     const pages = Math.max(1, Math.ceil(list.length / per));
-    const meas = measured(), mineAt = () => { const i = list.findIndex(d => d.me); return i >= 0 ? i : list.findIndex(d => d.id === state.myDevice); };
+    const meas = measured(), mineAt = () => { const i = list.findIndex(d => d.me); return i >= 0 ? i : list.findIndex(d => d.id === state.myDevice || d.ids && d.ids.includes(state.myDevice)); };
     if (state.page < 0) state.page = Math.floor(Math.max(0, mineAt()) / per);
     state.page = Math.max(0, Math.min(pages - 1, state.page));
     const top = Math.max(1, ...catalog.devices.map(d => inTable(d, key) || state.query ? d[key] || 0 : 0));
@@ -2872,20 +2920,20 @@ input[type="number"] { -moz-appearance: textfield; }
     renderPlace(meas, key, mineAt(), per);
     board.innerHTML = list.slice(state.page * per, (state.page + 1) * per).map(d => {
       const me = !!d.me, model = d.id === state.myDevice, val = d[key];
-            const main = !val ? 'sin nota' : key === 'cpu' ? `${fmt(pts('sc', d))} · ${fmt(pts('mc', d))}` : fmt(pts(key, d));
-      const tag = isNew(d) ? '<span class="px-1 rounded bg-[#0071e3] text-white text-[10px] font-semibold shrink-0">Nuevo</span>' : d.est ? '<span class="px-1 rounded bg-black/[0.06] dark:bg-white/[0.09] text-[10px] shrink-0">sin nota</span>' : '';
-      return `<button type="button" data-dev="${esc(d.id)}" class="dev-row flex-1 min-h-0 max-h-[60px] w-full px-3 flex items-center gap-2 text-left transition ${me ? 'bg-[#0071e3]/[0.14] dark:bg-[#0071e3]/25' : 'hover:bg-zinc-50 dark:hover:bg-surface-850'}"${me ? ' aria-current="true"' : ''}>
+      const main = !val ? 'sin nota' : key === 'cpu' ? `${fmt(pts('sc', d))} · ${fmt(pts('mc', d))}` : fmt(pts(key, d));
+      const tag = !d.group && isNew(d) ? `<span class="px-1 rounded bg-[#0071e3] text-white text-[10px] font-semibold shrink-0">${d.y >= lastYear() ? 'Nuevo' : 'Añadido'}</span>` : d.est ? '<span class="px-1 rounded bg-black/[0.06] dark:bg-white/[0.09] text-[10px] shrink-0">sin nota</span>' : '';
+      return `<button type="button" data-dev="${esc(d.group || d.id)}" class="dev-row flex-1 min-h-0 max-h-[60px] w-full px-3 flex items-center gap-2 text-left transition ${me ? 'bg-[#0071e3]/[0.14] dark:bg-[#0071e3]/25' : 'hover:bg-zinc-50 dark:hover:bg-surface-850'}"${me ? ' aria-current="true"' : ''}>
         <span class="w-6 text-[12px] font-mono tnum shrink-0 ${me ? 'font-semibold text-[#0058b0] dark:text-sky-300' : 'text-zinc-600 dark:text-zinc-400'}">${rank.get(d.id) || '—'}</span>
-        <span class="flex-1 min-w-0"><span class="flex items-center gap-1.5"><span class="text-xs font-semibold truncate">${esc(d.n)}</span>${me ? '<span class="px-1 rounded bg-[#0071e3] text-white text-[10px] font-semibold shrink-0">Medido</span>' : model ? '<span class="px-1 rounded border border-[#0071e3]/60 text-[#0071e3] dark:text-sky-300 text-[10px] font-semibold shrink-0">Tu modelo</span>' : tag}</span>
-          <span class="block text-[11px] text-zinc-600 dark:text-zinc-400 truncate">${me ? esc(whenRun(d)) : `${esc(d.c)}${d.y ? ` · ${d.y}` : ''}`}</span>
+        <span class="flex-1 min-w-0"><span class="flex items-center gap-1.5"><span class="text-xs font-semibold truncate">${esc(d.n)}</span>${me ? '<span class="px-1 rounded bg-[#0071e3] text-white text-[10px] font-semibold shrink-0">Medido</span>' : model ? '<span class="px-1 rounded border border-[#0071e3]/60 text-[#0071e3] dark:text-sky-300 text-[10px] font-semibold shrink-0">Tu modelo</span>' : tag}${d.group ? `<span class="text-[11px] text-zinc-600 dark:text-zinc-400 shrink-0">+${d.ids.length - 1}</span>` : ''}</span>
+          <span class="block text-[11px] text-zinc-600 dark:text-zinc-400 truncate">${me ? esc(whenRun(d)) : `${esc(d.c)}${d.group ? ` · ${d.ids.length} móviles` : d.y ? ` · ${d.y}` : ''}`}</span>
           <span class="block h-[3px] mt-1 rounded-full bg-zinc-200/80 dark:bg-zinc-800 overflow-hidden"><span class="block h-full rounded-full ${me ? 'bg-[#0071e3]' : 'bg-zinc-500 dark:bg-zinc-400'}" style="width:${val ? Math.max(2, 100 * val / top) : 0}%"></span></span></span>
         <span class="text-[12px] font-mono font-semibold tnum shrink-0">${main}</span></button>`;
     }).join('') || '<div class="p-6 text-center text-xs text-zinc-600 dark:text-zinc-400">Nada coincide con la búsqueda.</div>';
-    $('comp-count').textContent = `${list.length}`;
+    $('comp-count').textContent = `${list.filter(d => !d.me).length}`;
     $('page-indicator').textContent = `${state.page + 1}/${pages}`;
     $('btn-prev-page').disabled = state.page === 0;
     $('btn-next-page').disabled = state.page >= pages - 1;
-    $('comp-hint').textContent = state.query ? 'Resultados de la búsqueda' : byApi(key) ? `${gpuApi() === 'metal' ? 'iPhone' : 'Android'} · ${key === 'ai' ? 'IA en la gráfica' : 'gráficos'}` : hint;
+    $('comp-hint').textContent = state.query ? 'Resultados de la búsqueda' : state.cat === 'similar' && !(meas && meas.cpu) && !myStanding() ? 'Cerca de la gama media · CPU esperada' : byApi(key) ? `${gpuApi() === 'metal' ? 'iPhone' : 'Android'} · ${key === 'ai' ? 'IA en la gráfica' : 'gráficos'}` : hint;
     const sw = $('comp-api');
     sw.classList.toggle('hidden', !byApi(key) || !!state.query);
     sw.textContent = gpuApi() === 'metal' ? 'Ver Android' : 'Ver iPhone';
@@ -2932,12 +2980,21 @@ input[type="number"] { -moz-appearance: textfield; }
     }).join('');
     openModal(m.n, whenRun(m), `${rows}
       <p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">Los demás móviles llevan la nota que debería dar su chip, así que los puestos son aproximados.${d ? '' : ' Elige tu modelo para compararte con lo que se espera de él.'}</p>
-      <div class="grid grid-cols-2 gap-1.5"><button type="button" data-act="run" class="${btnMain}">Repetir prueba</button><button type="button" data-act="pick" class="${btnGhost}">${d ? 'Cambiar modelo' : 'Elegir modelo'}</button></div>`);
+      <div class="grid grid-cols-2 gap-1.5"><button type="button" data-act="run" class="${btnMain}">Repetir prueba</button><button type="button" data-act="share" class="${btnGhost}">Compartir</button></div>
+      <button type="button" data-act="pick" class="${btnGhost}">${d ? 'Cambiar modelo' : 'Elegir modelo'}</button>`);
+  }
+  async function shareMine() {
+    const m = measured(); if (!m) return;
+    const p = placeOf('cpu', m.cpu), g = placeOf('gpu', m.gpu), web = location.protocol === 'https:' && !env.kind && !(window.claude && window.claude.use);
+    const text = [`${m.n.replace(/^Tu /, 'Mi ')} en OmniBench: índice ${fmt(indexOf(state.lastRun.results))} (1000 = gama alta actual)`, p && `CPU: puesto ${p.pos} de ${p.total}`, g && `Gráficos ${m.api === 'metal' ? 'iPhone' : 'Android'}: puesto ${g.pos} de ${g.total}`].filter(Boolean).join('\n');
+    const data = { title: 'OmniBench', text, ...(web ? { url: location.origin + location.pathname } : {}) };
+    if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    toast(copyText(web ? `${text}\n${data.url}` : text) ? 'Resultado copiado.' : 'No se pudo copiar.');
   }
   function openDeviceModal(id) {
     if (id === ME) { openMine(); return; }
-    const d = deviceById(id); if (!d) return;
-    const me = myStanding(), same = me && me.official && d.id === state.myDevice, mine = me && me.official ? measured() : null;
+    const mates = id.startsWith('chip:') ? chipGroup(id) : [], d = mates.length ? { ...mates[0], id, n: mates[0].c } : deviceById(id); if (!d) return;
+    const me = myStanding(), same = me && me.official && (d.id === state.myDevice || mates.some(x => x.id === state.myDevice)), mine = me && me.official ? measured() : null;
     const rows = [['Un núcleo', 'sc'], ['Multinúcleo', 'mc'], ['GPU', 'gpu'], ['IA (GPU)', 'ai']].map(([label, k]) => {
       const a = pts(k, d), b = me && !same ? pts(k, me) : null;
       if (!a) return '';
@@ -2950,9 +3007,16 @@ input[type="number"] { -moz-appearance: textfield; }
     }).join('');
     const chip = catalog.chips[d.c];
     const why = d.est ? 'Aún no hay una ficha completa de su chip. Se volverá a mirar en cada actualización.' : `Nota esperada, calculada con la ficha de su chip: ${chip.cpu.split('+').map(x => x.replace(/^(\d+)x.*@/, '$1 × ') + ' GHz').join(', ')}${d.g || chip.gpu ? ` y gráfica ${(d.g || chip.gpu).replace(/@.*/, '')}` : ''}. El modelo real puede variar según refrigeración y memoria.`;
+    if (mates.length) {
+      openModal(d.c, `${mates.length} móviles con la misma nota esperada`, `
+        ${rows}
+        <div class="${box} divide-y divide-black/[0.05] dark:divide-white/[0.06]">${mates.map(x => `<button type="button" data-dev="${esc(x.id)}" class="w-full px-3 py-2.5 text-left flex justify-between gap-2 hover:bg-zinc-100 dark:hover:bg-surface-850"><span class="text-xs font-medium truncate">${esc(x.n)}</span><span class="text-[11px] text-zinc-600 dark:text-zinc-400 shrink-0">${x.id === state.myDevice ? 'Tu modelo' : x.y || ''}</span></button>`).join('')}</div>
+        <p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">${esc(why)}</p>`);
+      return;
+    }
     openModal(d.n, `${d.b} · ${d.c}${d.y ? ` · ${d.y}` : ''}`, `
       ${rows}
-            <p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">${esc(why)}</p>
+      <p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">${esc(why)}</p>
       ${same ? `<button type="button" data-unset class="${btnGhost}">Ya no es mi móvil</button>` : `<button type="button" data-mine="${esc(d.id)}" class="${btnGhost}">Este es mi móvil</button>`}`);
   }
   function openPicker(q = '') {
@@ -3179,8 +3243,6 @@ input[type="number"] { -moz-appearance: textfield; }
   const sync = { busy: false, msg: '' };
 
   const chipKey = s => String(s).toLowerCase().replace(/-/g, ' ').replace(/qualcomm|mediatek|samsung|google|apple|hisilicon|\bsm\d+\w*\b|bionic|\b[45]g\b/g, '').replace(/plus/g, '+').replace(/[^a-z0-9+]/g, '');
-  // La marca forma parte de la clave: «OnePlus 15» y «Xiaomi 15» son móviles distintos
-  const phoneKey = (s, b) => `${String(b).toUpperCase()}:` + String(s).toUpperCase().replace(/^(SAMSUNG|GOOGLE|XIAOMI|ONEPLUS|OPPO|VIVO|HONOR|MOTOROLA|SONY|NOTHING|ASUS|REALME|HUAWEI|ZTE|HMD|TECNO|INFINIX)\s+/, '').replace(/\b[45]G\b/g, '').replace(/PLUS/g, '+').replace(/[^A-Z0-9+]/g, '');
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const chipName = s => String(s || '').replace(/\s*@.*$/, '').replace(/^(Qualcomm|MediaTek|Samsung|Apple|Google|HiSilicon)\s+/i, '').replace(/\bSM\d+\w*\s+/i, '').trim();
   function prettyName(n, b) {
@@ -3188,7 +3250,7 @@ input[type="number"] { -moz-appearance: textfield; }
     if (['Samsung', 'Google', 'Sony', 'Asus'].includes(b)) s = s.replace(new RegExp(`^${b}\\s+`, 'i'), '');
     else if (!/^(iphone|iqoo|redmi|poco|nubia|cmf)/i.test(s) && !s.toLowerCase().startsWith(b.toLowerCase())) s = `${b} ${s}`;
     if (s.toLowerCase().startsWith(b.toLowerCase() + ' ')) s = b + s.slice(b.length);
-    return s.replace(/\s5G$/, '').replace(/^(Galaxy) s(\d)/, '$1 S$2').replace(/\bfe\b/, 'FE');
+    return s.replace(/^POCO\b/, 'Poco').replace(/^Motorola (?=Moto )/, '').replace(/\s5G$/, '').replace(/^(Galaxy) s(\d)/, '$1 S$2').replace(/\bfe\b/, 'FE');
   }
   async function getJson(url, ms = 20000) {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
@@ -3234,7 +3296,7 @@ input[type="number"] { -moz-appearance: textfield; }
     if (sync.busy || state.running) { if (manual) toast('Espera a que termine la tarea en curso.'); return; }
     const last = loadStore('ob7_sync', {}) || {};
     if (!manual) {
-      if (navigator.onLine === false || (navigator.connection && navigator.connection.saveData)) return;
+      if (navigator.onLine === false || (navigator.connection && (navigator.connection.saveData || navigator.connection.type === 'cellular'))) return;
       if (daysSince(catalog.checkedAt) < 7 && last.ok) return;
       if (Date.now() - (last.tried || 0) < 6 * 36e5) return;
     }
@@ -3308,7 +3370,7 @@ input[type="number"] { -moz-appearance: textfield; }
       ${S('Qué mide', 'Doce pruebas que se ejecutan de verdad en tu móvil, dentro del navegador. 1000 puntos equivalen a la gama alta actual.', 'El navegador no da acceso al chip de IA dedicado ni a los sensores de temperatura: la IA se mide en la gráfica y la temperatura del modo Estrés es una estimación.', 'Los demás móviles de las tablas no se han probado uno a uno: su nota es la que debería dar su chip en esta misma prueba, calculada con sus núcleos, frecuencias y gráfica. Es orientativa.')}
       ${S('Tu privacidad', 'No hay cuentas, anuncios ni seguimiento. El vídeo y el sonido se analizan en el móvil: no se guardan ni se envían.', 'Tus resultados y ajustes se quedan en este navegador. Puedes borrar el historial en Ajustes.', 'Solo hay dos conexiones a internet: la prueba de red descarga datos de Cloudflare y la búsqueda de móviles nuevos consulta TechAPI en GitHub. Como en cualquier descarga, esos servicios ven tu dirección IP.')}
       ${S('Datos', `Móviles y chips: ${L('https://github.com/GetTechAPI/TechAPI', 'TechAPI')}, con licencia ${L('https://creativecommons.org/licenses/by-sa/4.0/deed.es', 'CC BY-SA 4.0')}, adaptados para este catálogo.`, 'Las notas son propias de OmniBench. El archivo no incluye puntuaciones de otros programas de medida.')}
-      ${S('Marcas y licencias', 'OmniBench es un proyecto independiente, sin relación con los fabricantes que aparecen. Los nombres de móviles y chips son de sus dueños.', `Tipografías ${L('https://github.com/rsms/inter', 'Inter')} y ${L('https://github.com/JetBrains/JetBrainsMono', 'JetBrains Mono')}, con licencia SIL Open Font 1.1.`)}
+      ${S('Marcas y licencias', 'OmniBench es un proyecto independiente, sin relación con los fabricantes que aparecen. Los nombres de móviles y chips son de sus dueños.', `Código y avisos de fallos: ${L('https://github.com/raulal00/omnibenchmobile', 'GitHub')}.`, `Tipografías ${L('https://github.com/rsms/inter', 'Inter')} y ${L('https://github.com/JetBrains/JetBrainsMono', 'JetBrains Mono')}, con licencia SIL Open Font 1.1.`)}
       <button type="button" id="about-back" class="${btnGhost}">Volver a Ajustes</button>`);
     $('about-back').addEventListener('click', openSettings);
   }
@@ -3325,7 +3387,7 @@ input[type="number"] { -moz-appearance: textfield; }
       </div>
       <button type="button" id="set-perm" class="${btnGhost}">Permisos y hardware</button>
       <button type="button" id="set-now" class="${btnMain}" ${sync.busy ? 'disabled' : ''}>${sync.busy ? 'Buscando…' : 'Buscar móviles nuevos ahora'}</button>
-      ${P('Se hace solo una vez por semana al abrir el archivo con conexión. Los modelos nuevos entran con la nota que debería dar su chip.')}
+      ${P('Se hace solo una vez por semana, al abrir la página con wifi. Los modelos nuevos entran con la nota que debería dar su chip.')}
       ${H('Guardar')}
       <button type="button" id="set-save" class="${btnGhost}">Guardar una copia ya actualizada</button>
       ${P('Descarga este mismo programa con el catálogo de hoy dentro. Sirve sin conexión y para pasarlo a otro móvil.')}
@@ -3438,7 +3500,7 @@ input[type="number"] { -moz-appearance: textfield; }
       if (this.stream) this.stream.getTracks().forEach(t => t.stop());
       this.stream = null; $('cam-preview').srcObject = null;
       $('cam-preview').classList.add('hidden'); $('cam-placeholder').classList.remove('hidden');
-      $('btn-cam-test').textContent = 'Probar sensor óptico';
+      $('btn-cam-test').textContent = 'Probar cámara';
     },
     async toggle() {
       if (this.busy) return;
@@ -3604,6 +3666,7 @@ input[type="number"] { -moz-appearance: textfield; }
     const act = a => {
       if (a === 'run') { closeModal(); setView('bench'); if (state.mode === 'endless') { state.mode = 'quick'; renderModeButtons(); } startRun(); }
       else if (a === 'pick') openPicker();
+      else if (a === 'share') shareMine();
       else if (a === 'mine') {
         if ($('comp-place').dataset.here) { openMine(); return; }
         state.gpuApi = ''; state.query = $('comp-q').value = ''; if (state.cat === 'news') state.cat = 'similar';
@@ -3651,7 +3714,7 @@ input[type="number"] { -moz-appearance: textfield; }
         setProg(0); setArc(0); renderScore(); renderBenchMatrix(state.lastRun ? state.lastRun.results : {}, null);
         state.wave = []; state.waveTemp = []; state.waveRefLine = null; drawWave();
         $('wave-label').textContent = 'Estabilidad'; $('wave-metric').textContent = '';
-        $('hud-left').textContent = 'LISTO'; $('hud-right').textContent = '';
+        $('hud-left').textContent = ''; $('hud-right').textContent = '';
         $('stress-chart-wrap').classList.add('hidden');
         const stress = state.mode === 'endless';
         setStage(true, 'sensors', stress ? 'Prueba de estrés' : '12 pruebas de hardware', stress ? 'Elige qué cargar y durante cuánto tiempo.' : 'Procesador, memoria, gráficos, IA, pantalla, red y sensores.');
