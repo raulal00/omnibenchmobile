@@ -51,7 +51,7 @@
     { id: 'network',   name: 'Red',                short: 'Red',     icon: 'network',   group: 'io',   w: 0,  unit: 'Mbps',    dec: 0, flag: 200, tiers: { entry: 0.12, mid: 0.3, high: 0.6, flagship: 1, desktop: 1.2 }, desc: 'Latencia y descarga. Es tu conexión de ahora mismo, así que no cuenta para el índice.' },
     { id: 'camera',    name: 'Cámara',             short: 'Cámara',  icon: 'camera',    group: 'io',   w: 1,  unit: 'MP vídeo',dec: 1, flag: 8.3, tiers: HWIO, desc: 'Abre la cámara a máxima resolución y mide FPS reales, lentes, zoom, flash y tiempo de arranque.' },
     { id: 'mic',       name: 'Altavoz y micro',    short: 'Mic',     icon: 'mic',       group: 'io',   w: 1,  unit: 'dB',      dec: 0, flag: 50,  tiers: HWIO, desc: 'Emite cuatro pitidos breves y mide cuánto destacan sobre el ruido de fondo. Necesita volumen de medios.' },
-    { id: 'touch',     name: 'Táctil',             short: 'Táctil',  icon: 'touch',     group: 'io',   w: 1,  unit: 'Hz',      dec: 0, flag: 120, tiers: HWIO, desc: 'Frecuencia de muestreo medida en el Lab.' },
+    { id: 'touch',     name: 'Táctil',             short: 'Táctil',  icon: 'touch',     group: 'io',   w: 1,  unit: 'Hz',      dec: 0, flag: 120, tiers: HWIO, desc: 'Muestras por segundo de la pantalla táctil y dedos que reconoce a la vez.' },
     { id: 'sensors',   name: 'Audio y sensores',   short: 'Audio',   icon: 'sensors',   group: 'io',   w: 1,  unit: '× RT',    dec: 0, flag: 400, tiers: PERF, desc: 'Procesado de audio frente al tiempo real, batería, vibración y sensores de movimiento.' }
   ];
   const TEST = Object.fromEntries(TESTS.map(t => [t.id, t]));
