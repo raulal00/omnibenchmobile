@@ -185,7 +185,7 @@
               <button type="button" role="switch" aria-checked="true"  data-stress-part="cpu" class="stress-toggle"><span class="st-dot"></span><span>CPU</span></button>
               <button type="button" role="switch" aria-checked="true"  data-stress-part="gpu" class="stress-toggle"><span class="st-dot"></span><span>GPU</span></button>
               <button type="button" role="switch" aria-checked="false" data-stress-part="ram" class="stress-toggle"><span class="st-dot"></span><span>RAM</span></button>
-              <button type="button" role="switch" aria-checked="false" data-stress-part="ufs" class="stress-toggle"><span class="st-dot"></span><span>UFS</span></button>
+              <button type="button" role="switch" aria-checked="false" data-stress-part="ufs" class="stress-toggle"><span class="st-dot"></span><span>Disco</span></button>
             </div>
           </div>
 
@@ -193,13 +193,13 @@
           <div class="flex items-center justify-between gap-2">
             <!-- Opciones de Suite Estándar -->
             <div id="opts-standard" class="flex items-center gap-1.5 min-w-0">
-              <button id="sw-optical" type="button" role="switch" aria-checked="false" aria-label="Activar óptica de cámara"
+              <button id="sw-optical" type="button" role="switch" aria-checked="false" aria-label="Medir la cámara"
                 class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-surface-850 transition">
                 <span class="ui-switch"><span class="ui-switch-knob"></span></span>
                 <span class="text-[12px] font-medium text-zinc-600 dark:text-zinc-300">Cámara</span>
               </button>
 
-              <button id="sw-mic" type="button" role="switch" aria-checked="false" aria-label="Activar prueba acústica de micrófono"
+              <button id="sw-mic" type="button" role="switch" aria-checked="false" aria-label="Medir el micrófono"
                 class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-surface-850 transition">
                 <span class="ui-switch"><span class="ui-switch-knob"></span></span>
                 <span class="text-[12px] font-medium text-zinc-600 dark:text-zinc-300">Mic</span>
@@ -256,7 +256,7 @@
             <option value="entry">Ref: Entrada</option>
             <option value="mid">Ref: Media</option>
             <option value="high">Ref: Alta</option>
-            <option value="flagship">Ref: Flagship</option>
+            <option value="flagship">Ref: Tope de gama</option>
             <option value="desktop">Ref: Pro / PC</option>
           </select>
         </div>
@@ -278,9 +278,9 @@
 
         <!-- Selector de instrumento de laboratorio -->
         <div class="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-zinc-200/70 dark:bg-surface-900 border border-black/[0.05] dark:border-white/[0.07] shrink-0">
-          <button type="button" data-lab="touch"  class="lab-btn py-1.5 rounded-md text-[12px] font-medium transition">Multitáctil</button>
+          <button type="button" data-lab="touch"  class="lab-btn py-1.5 rounded-md text-[12px] font-medium transition">Táctil</button>
           <button type="button" data-lab="mic"    class="lab-btn py-1.5 rounded-md text-[12px] font-medium transition">Micrófono</button>
-          <button type="button" data-lab="camera" class="lab-btn py-1.5 rounded-md text-[12px] font-medium transition">Óptica</button>
+          <button type="button" data-lab="camera" class="lab-btn py-1.5 rounded-md text-[12px] font-medium transition">Cámara</button>
         </div>
 
         <!-- LAB A: MULTITÁCTIL REAL -->
@@ -380,7 +380,7 @@
             </button>
             <label class="px-3 py-2 rounded-xl text-xs font-medium border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-surface-900 shrink-0 cursor-pointer transition">Foto<input type="file" data-photo accept="image/*" capture="environment" class="sr-only"></label>
             <button id="btn-cam-test" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 transition">
-              Probar sensor óptico
+              Probar cámara
             </button>
           </div>
         </div>
@@ -433,7 +433,7 @@
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
         </svg>
-        <span class="text-[11px] font-medium">Bench</span>
+        <span class="text-[11px] font-medium">Prueba</span>
       </button>
       <button type="button" data-view="pieces" class="nav-btn flex flex-col items-center justify-center gap-0.5 transition">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -451,7 +451,7 @@
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
         </svg>
-        <span class="text-[11px] font-medium">Equipos</span>
+        <span class="text-[11px] font-medium">Móviles</span>
       </button>
     </div>
   </nav>

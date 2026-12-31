@@ -36,7 +36,7 @@
   const SEED = JSON.parse(document.getElementById('seed').textContent);
 
   // Versión de los núcleos de medida: los resultados de otra versión no son comparables y se descartan.
-  const REV = 3, VERSION = '1.1';
+  const REV = 3, VERSION = '1.2';
   // flag = valor bruto que equivale a 1000 puntos (gama alta actual). La CPU usa la mediana del Top 10 del catálogo.
   const PERF = { entry: 0.22, mid: 0.38, high: 0.62, flagship: 1, desktop: 1.3 };
   const HWIO = { entry: 0.5, mid: 0.7, high: 0.9, flagship: 1, desktop: 1.1 };
@@ -60,7 +60,7 @@
 
 /*MODEL*/
 
-  const TIER_NAMES = { entry: 'Entrada', mid: 'Media', high: 'Alta', flagship: 'Flagship', desktop: 'Pro / PC' };
+  const TIER_NAMES = { entry: 'Entrada', mid: 'Media', high: 'Alta', flagship: 'Tope de gama', desktop: 'Pro / PC' };
 
   /* ---------- Utilidades ---------- */
   function loadStore(k, def) {
@@ -382,7 +382,8 @@
   }
 
   function drawWave() {
-    const c = document.getElementById('wave-canvas');
+    const c = document.getElementById('wave-canvas'), idle = !state.running && state.wave.length < 2, strip = c && c.parentElement;
+    if (strip && strip.classList.contains('hidden') !== idle) { strip.classList.toggle('hidden', idle); if (!idle) { resizeCanvases(); return; } }
     if (!c || c.width < 10) return;
     const ctx = c.getContext('2d');
     if (!ctx) return;
@@ -1467,7 +1468,7 @@
   }
   function standingText() {
     const m = measured(), p = m && placeOf('cpu', m.cpu);
-    if (!p) return 'Consulta Piezas y Equipos para ver el detalle.';
+    if (!p) return 'Mira Piezas y Móviles para ver el detalle.';
     return `Puesto ${p.pos} de ${p.total} en CPU`;
   }
   function showDone(title) {
@@ -1487,12 +1488,12 @@
     const cfg = state.stressCfg;
     const activeParts = ['cpu', 'gpu', 'ram', 'ufs'].filter(k => cfg.parts[k]);
     if (activeParts.length === 0) {
-      toast('Selecciona al menos un componente (CPU, GPU, RAM o UFS).');
+      toast('Selecciona al menos un componente (CPU, GPU, RAM o disco).');
       return;
     }
 
     const targetSec = cfg.endless ? 0 : Math.max(10, Math.min(3600, parseInt(cfg.seconds, 10) || 60));
-    const partLabels = { cpu: 'CPU', gpu: 'GPU', ram: 'RAM', ufs: 'UFS' };
+    const partLabels = { cpu: 'CPU', gpu: 'GPU', ram: 'RAM', ufs: 'Disco' };
     const partLoad = { cpu: 0.38, gpu: 0.48, ram: 0.14, ufs: 0.16 };
     const partWeights = { cpu: 0.34, gpu: 0.38, ram: 0.14, ufs: 0.14 };
 
@@ -1860,7 +1861,7 @@
     if (!idx) { $('score-val').textContent = '—'; $('score-badge').textContent = 'Listo'; $('score-subline').textContent = '1000 = gama alta'; setArc(0, '#0071e3'); return; }
     $('score-val').textContent = fmt(idx);
     $('score-badge').textContent = idx >= 850 ? 'Gama alta' : idx >= 550 ? 'Media-alta' : idx >= 330 ? 'Gama media' : 'Entrada';
-    $('score-subline').textContent = `Core ${fmt(indexOf(res, 'core'))} · I/O ${fmt(indexOf(res, 'io'))}`;
+    $('score-subline').textContent = `Chip ${fmt(indexOf(res, 'core'))} · Resto ${fmt(indexOf(res, 'io'))}`;
     setArc(Math.min(100, idx / 10), '#0071e3');
   }
 
@@ -1899,7 +1900,7 @@
     const any = TESTS.some(t => scoreOf(t.id, results));
     $('pieces-verdict').textContent = !any ? 'Sin pruebas todavía' : low.length ? `${low.length} por debajo: ${low.map(t => t.short).join(', ')}` : 'Todo dentro de lo esperado';
     $('pieces-dot').style.background = !any ? '#a1a1aa' : low.length ? '#f59e0b' : '#10b981';
-    $('pieces-sub').textContent = `Comparado con la gama ${TIER_NAMES[activeTier()].toLowerCase()}`;
+    $('pieces-sub').textContent = `Comparado con: ${TIER_NAMES[activeTier()].toLowerCase()}`;
     $('tier-select').value = state.tier;
   }
   function openPieceModal(id) {
@@ -1941,8 +1942,8 @@
     ai:      { key: 'ai',  hint: '' }
   };
   const lastYear = () => Math.max(...catalog.devices.map(d => d.y));
-  const BUILD = '2026-12-31';
-  const isNew = d => !!d.add && d.add > BUILD && daysSince(d.add) <= 60;
+  // «add» solo lo llevan los móviles que ha traído la actualización
+  const isNew = d => !!d.add && daysSince(d.add) <= 60;
   const gpuApi = () => state.gpuApi || myApi();
   const inTable = (d, key) => d[key] && (!byApi(key) || d.api === gpuApi());
   function compareList() {
@@ -1956,16 +1957,34 @@
     let l = q ? all.filter(hit) : all.filter(d => inTable(d, key));
     if (!q && state.cat === 'similar') {
       const own = me && me.cpu ? me : myStanding(), ref = own ? own.cpu : flags.cpu * PERF[activeTier()];
-      l = [...l].sort((a, b) => Math.abs(Math.log(a.cpu / ref)) - Math.abs(Math.log(b.cpu / ref))).slice(0, 19);
+      l = byChip([...l].sort((a, b) => Math.abs(Math.log(a.cpu / ref)) - Math.abs(Math.log(b.cpu / ref)))).slice(0, 15);
     }
-    return [...l].sort((a, b) => (b[key] || 0) - (a[key] || 0) || (b.me ? 1 : 0) - (a.me ? 1 : 0));
+    const order = [...l].sort((a, b) => (b[key] || 0) - (a[key] || 0) || (b.me ? 1 : 0) - (a.me ? 1 : 0));
+    return q || state.cat === 'similar' ? order : byChip(order);
+  }
+  // Los móviles con el mismo chip esperan la misma nota: ocupan una sola fila en vez de repetirla veinte veces
+  const KNOWN = ['Samsung', 'Apple', 'Google', 'Xiaomi', 'OnePlus', 'Nothing', 'Motorola', 'Honor'];
+  const fame = b => (KNOWN.indexOf(b) + 1) || 99;
+  const chipId = d => `chip:${d.c}|${d.g}`;
+  function chipGroup(id) {
+    return catalog.devices.filter(d => d.cpu && chipId(d) === id).sort((a, b) => (b.id === state.myDevice) - (a.id === state.myDevice) || b.y - a.y || fame(a.b) - fame(b.b) || a.n.localeCompare(b.n, 'es', { numeric: true }));
+  }
+  function byChip(l) {
+    const seen = new Set(), out = [];
+    l.forEach(d => {
+      const id = d.me ? '' : chipId(d); if (id && seen.has(id)) return;
+      seen.add(id);
+      const g = d.me ? [] : chipGroup(id);
+      out.push(g.length > 1 ? { ...g[0], group: id, ids: g.map(x => x.id) } : d);
+    });
+    return out;
   }
   const lowScreen = window.matchMedia('(max-height: 600px)');
   function renderCompare() {
     const list = compareList(), { key, hint } = CATS[state.cat], board = $('leaderboard');
     const h = board.clientHeight || 360, per = lowScreen.matches ? 8 : Math.max(4, Math.floor(h / 52));
     const pages = Math.max(1, Math.ceil(list.length / per));
-    const meas = measured(), mineAt = () => { const i = list.findIndex(d => d.me); return i >= 0 ? i : list.findIndex(d => d.id === state.myDevice); };
+    const meas = measured(), mineAt = () => { const i = list.findIndex(d => d.me); return i >= 0 ? i : list.findIndex(d => d.id === state.myDevice || d.ids && d.ids.includes(state.myDevice)); };
     if (state.page < 0) state.page = Math.floor(Math.max(0, mineAt()) / per);
     state.page = Math.max(0, Math.min(pages - 1, state.page));
     const top = Math.max(1, ...catalog.devices.map(d => inTable(d, key) || state.query ? d[key] || 0 : 0));
@@ -1977,20 +1996,20 @@
     renderPlace(meas, key, mineAt(), per);
     board.innerHTML = list.slice(state.page * per, (state.page + 1) * per).map(d => {
       const me = !!d.me, model = d.id === state.myDevice, val = d[key];
-            const main = !val ? 'sin nota' : key === 'cpu' ? `${fmt(pts('sc', d))} · ${fmt(pts('mc', d))}` : fmt(pts(key, d));
-      const tag = isNew(d) ? '<span class="px-1 rounded bg-[#0071e3] text-white text-[10px] font-semibold shrink-0">Nuevo</span>' : d.est ? '<span class="px-1 rounded bg-black/[0.06] dark:bg-white/[0.09] text-[10px] shrink-0">sin nota</span>' : '';
-      return `<button type="button" data-dev="${esc(d.id)}" class="dev-row flex-1 min-h-0 max-h-[60px] w-full px-3 flex items-center gap-2 text-left transition ${me ? 'bg-[#0071e3]/[0.14] dark:bg-[#0071e3]/25' : 'hover:bg-zinc-50 dark:hover:bg-surface-850'}"${me ? ' aria-current="true"' : ''}>
+      const main = !val ? 'sin nota' : key === 'cpu' ? `${fmt(pts('sc', d))} · ${fmt(pts('mc', d))}` : fmt(pts(key, d));
+      const tag = !d.group && isNew(d) ? `<span class="px-1 rounded bg-[#0071e3] text-white text-[10px] font-semibold shrink-0">${d.y >= lastYear() ? 'Nuevo' : 'Añadido'}</span>` : d.est ? '<span class="px-1 rounded bg-black/[0.06] dark:bg-white/[0.09] text-[10px] shrink-0">sin nota</span>' : '';
+      return `<button type="button" data-dev="${esc(d.group || d.id)}" class="dev-row flex-1 min-h-0 max-h-[60px] w-full px-3 flex items-center gap-2 text-left transition ${me ? 'bg-[#0071e3]/[0.14] dark:bg-[#0071e3]/25' : 'hover:bg-zinc-50 dark:hover:bg-surface-850'}"${me ? ' aria-current="true"' : ''}>
         <span class="w-6 text-[12px] font-mono tnum shrink-0 ${me ? 'font-semibold text-[#0058b0] dark:text-sky-300' : 'text-zinc-600 dark:text-zinc-400'}">${rank.get(d.id) || '—'}</span>
-        <span class="flex-1 min-w-0"><span class="flex items-center gap-1.5"><span class="text-xs font-semibold truncate">${esc(d.n)}</span>${me ? '<span class="px-1 rounded bg-[#0071e3] text-white text-[10px] font-semibold shrink-0">Medido</span>' : model ? '<span class="px-1 rounded border border-[#0071e3]/60 text-[#0071e3] dark:text-sky-300 text-[10px] font-semibold shrink-0">Tu modelo</span>' : tag}</span>
-          <span class="block text-[11px] text-zinc-600 dark:text-zinc-400 truncate">${me ? esc(whenRun(d)) : `${esc(d.c)}${d.y ? ` · ${d.y}` : ''}`}</span>
+        <span class="flex-1 min-w-0"><span class="flex items-center gap-1.5"><span class="text-xs font-semibold truncate">${esc(d.n)}</span>${me ? '<span class="px-1 rounded bg-[#0071e3] text-white text-[10px] font-semibold shrink-0">Medido</span>' : model ? '<span class="px-1 rounded border border-[#0071e3]/60 text-[#0071e3] dark:text-sky-300 text-[10px] font-semibold shrink-0">Tu modelo</span>' : tag}${d.group ? `<span class="text-[11px] text-zinc-600 dark:text-zinc-400 shrink-0">+${d.ids.length - 1}</span>` : ''}</span>
+          <span class="block text-[11px] text-zinc-600 dark:text-zinc-400 truncate">${me ? esc(whenRun(d)) : `${esc(d.c)}${d.group ? ` · ${d.ids.length} móviles` : d.y ? ` · ${d.y}` : ''}`}</span>
           <span class="block h-[3px] mt-1 rounded-full bg-zinc-200/80 dark:bg-zinc-800 overflow-hidden"><span class="block h-full rounded-full ${me ? 'bg-[#0071e3]' : 'bg-zinc-500 dark:bg-zinc-400'}" style="width:${val ? Math.max(2, 100 * val / top) : 0}%"></span></span></span>
         <span class="text-[12px] font-mono font-semibold tnum shrink-0">${main}</span></button>`;
     }).join('') || '<div class="p-6 text-center text-xs text-zinc-600 dark:text-zinc-400">Nada coincide con la búsqueda.</div>';
-    $('comp-count').textContent = `${list.length}`;
+    $('comp-count').textContent = `${list.filter(d => !d.me).length}`;
     $('page-indicator').textContent = `${state.page + 1}/${pages}`;
     $('btn-prev-page').disabled = state.page === 0;
     $('btn-next-page').disabled = state.page >= pages - 1;
-    $('comp-hint').textContent = state.query ? 'Resultados de la búsqueda' : byApi(key) ? `${gpuApi() === 'metal' ? 'iPhone' : 'Android'} · ${key === 'ai' ? 'IA en la gráfica' : 'gráficos'}` : hint;
+    $('comp-hint').textContent = state.query ? 'Resultados de la búsqueda' : state.cat === 'similar' && !(meas && meas.cpu) && !myStanding() ? 'Cerca de la gama media · CPU esperada' : byApi(key) ? `${gpuApi() === 'metal' ? 'iPhone' : 'Android'} · ${key === 'ai' ? 'IA en la gráfica' : 'gráficos'}` : hint;
     const sw = $('comp-api');
     sw.classList.toggle('hidden', !byApi(key) || !!state.query);
     sw.textContent = gpuApi() === 'metal' ? 'Ver Android' : 'Ver iPhone';
@@ -2037,12 +2056,21 @@
     }).join('');
     openModal(m.n, whenRun(m), `${rows}
       <p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">Los demás móviles llevan la nota que debería dar su chip, así que los puestos son aproximados.${d ? '' : ' Elige tu modelo para compararte con lo que se espera de él.'}</p>
-      <div class="grid grid-cols-2 gap-1.5"><button type="button" data-act="run" class="${btnMain}">Repetir prueba</button><button type="button" data-act="pick" class="${btnGhost}">${d ? 'Cambiar modelo' : 'Elegir modelo'}</button></div>`);
+      <div class="grid grid-cols-2 gap-1.5"><button type="button" data-act="run" class="${btnMain}">Repetir prueba</button><button type="button" data-act="share" class="${btnGhost}">Compartir</button></div>
+      <button type="button" data-act="pick" class="${btnGhost}">${d ? 'Cambiar modelo' : 'Elegir modelo'}</button>`);
+  }
+  async function shareMine() {
+    const m = measured(); if (!m) return;
+    const p = placeOf('cpu', m.cpu), g = placeOf('gpu', m.gpu), web = location.protocol === 'https:' && !env.kind && !(window.claude && window.claude.use);
+    const text = [`${m.n.replace(/^Tu /, 'Mi ')} en OmniBench: índice ${fmt(indexOf(state.lastRun.results))} (1000 = gama alta actual)`, p && `CPU: puesto ${p.pos} de ${p.total}`, g && `Gráficos ${m.api === 'metal' ? 'iPhone' : 'Android'}: puesto ${g.pos} de ${g.total}`].filter(Boolean).join('\n');
+    const data = { title: 'OmniBench', text, ...(web ? { url: location.origin + location.pathname } : {}) };
+    if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    toast(copyText(web ? `${text}\n${data.url}` : text) ? 'Resultado copiado.' : 'No se pudo copiar.');
   }
   function openDeviceModal(id) {
     if (id === ME) { openMine(); return; }
-    const d = deviceById(id); if (!d) return;
-    const me = myStanding(), same = me && me.official && d.id === state.myDevice, mine = me && me.official ? measured() : null;
+    const mates = id.startsWith('chip:') ? chipGroup(id) : [], d = mates.length ? { ...mates[0], id, n: mates[0].c } : deviceById(id); if (!d) return;
+    const me = myStanding(), same = me && me.official && (d.id === state.myDevice || mates.some(x => x.id === state.myDevice)), mine = me && me.official ? measured() : null;
     const rows = [['Un núcleo', 'sc'], ['Multinúcleo', 'mc'], ['GPU', 'gpu'], ['IA (GPU)', 'ai']].map(([label, k]) => {
       const a = pts(k, d), b = me && !same ? pts(k, me) : null;
       if (!a) return '';
@@ -2055,9 +2083,16 @@
     }).join('');
     const chip = catalog.chips[d.c];
     const why = d.est ? 'Aún no hay una ficha completa de su chip. Se volverá a mirar en cada actualización.' : `Nota esperada, calculada con la ficha de su chip: ${chip.cpu.split('+').map(x => x.replace(/^(\d+)x.*@/, '$1 × ') + ' GHz').join(', ')}${d.g || chip.gpu ? ` y gráfica ${(d.g || chip.gpu).replace(/@.*/, '')}` : ''}. El modelo real puede variar según refrigeración y memoria.`;
+    if (mates.length) {
+      openModal(d.c, `${mates.length} móviles con la misma nota esperada`, `
+        ${rows}
+        <div class="${box} divide-y divide-black/[0.05] dark:divide-white/[0.06]">${mates.map(x => `<button type="button" data-dev="${esc(x.id)}" class="w-full px-3 py-2.5 text-left flex justify-between gap-2 hover:bg-zinc-100 dark:hover:bg-surface-850"><span class="text-xs font-medium truncate">${esc(x.n)}</span><span class="text-[11px] text-zinc-600 dark:text-zinc-400 shrink-0">${x.id === state.myDevice ? 'Tu modelo' : x.y || ''}</span></button>`).join('')}</div>
+        <p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">${esc(why)}</p>`);
+      return;
+    }
     openModal(d.n, `${d.b} · ${d.c}${d.y ? ` · ${d.y}` : ''}`, `
       ${rows}
-            <p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">${esc(why)}</p>
+      <p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">${esc(why)}</p>
       ${same ? `<button type="button" data-unset class="${btnGhost}">Ya no es mi móvil</button>` : `<button type="button" data-mine="${esc(d.id)}" class="${btnGhost}">Este es mi móvil</button>`}`);
   }
   function openPicker(q = '') {
@@ -2339,7 +2374,7 @@
     if (sync.busy || state.running) { if (manual) toast('Espera a que termine la tarea en curso.'); return; }
     const last = loadStore('ob7_sync', {}) || {};
     if (!manual) {
-      if (navigator.onLine === false || (navigator.connection && navigator.connection.saveData)) return;
+      if (navigator.onLine === false || (navigator.connection && (navigator.connection.saveData || navigator.connection.type === 'cellular'))) return;
       if (daysSince(catalog.checkedAt) < 7 && last.ok) return;
       if (Date.now() - (last.tried || 0) < 6 * 36e5) return;
     }
@@ -2413,7 +2448,7 @@
       ${S('Qué mide', 'Doce pruebas que se ejecutan de verdad en tu móvil, dentro del navegador. 1000 puntos equivalen a la gama alta actual.', 'El navegador no da acceso al chip de IA dedicado ni a los sensores de temperatura: la IA se mide en la gráfica y la temperatura del modo Estrés es una estimación.', 'Los demás móviles de las tablas no se han probado uno a uno: su nota es la que debería dar su chip en esta misma prueba, calculada con sus núcleos, frecuencias y gráfica. Es orientativa.')}
       ${S('Tu privacidad', 'No hay cuentas, anuncios ni seguimiento. El vídeo y el sonido se analizan en el móvil: no se guardan ni se envían.', 'Tus resultados y ajustes se quedan en este navegador. Puedes borrar el historial en Ajustes.', 'Solo hay dos conexiones a internet: la prueba de red descarga datos de Cloudflare y la búsqueda de móviles nuevos consulta TechAPI en GitHub. Como en cualquier descarga, esos servicios ven tu dirección IP.')}
       ${S('Datos', `Móviles y chips: ${L('https://github.com/GetTechAPI/TechAPI', 'TechAPI')}, con licencia ${L('https://creativecommons.org/licenses/by-sa/4.0/deed.es', 'CC BY-SA 4.0')}, adaptados para este catálogo.`, 'Las notas son propias de OmniBench. El archivo no incluye puntuaciones de otros programas de medida.')}
-      ${S('Marcas y licencias', 'OmniBench es un proyecto independiente, sin relación con los fabricantes que aparecen. Los nombres de móviles y chips son de sus dueños.', `Tipografías ${L('https://github.com/rsms/inter', 'Inter')} y ${L('https://github.com/JetBrains/JetBrainsMono', 'JetBrains Mono')}, con licencia SIL Open Font 1.1.`)}
+      ${S('Marcas y licencias', 'OmniBench es un proyecto independiente, sin relación con los fabricantes que aparecen. Los nombres de móviles y chips son de sus dueños.', `Código y avisos de fallos: ${L('https://github.com/raulal00/omnibenchmobile', 'GitHub')}.`, `Tipografías ${L('https://github.com/rsms/inter', 'Inter')} y ${L('https://github.com/JetBrains/JetBrainsMono', 'JetBrains Mono')}, con licencia SIL Open Font 1.1.`)}
       <button type="button" id="about-back" class="${btnGhost}">Volver a Ajustes</button>`);
     $('about-back').addEventListener('click', openSettings);
   }
@@ -2430,7 +2465,7 @@
       </div>
       <button type="button" id="set-perm" class="${btnGhost}">Permisos y hardware</button>
       <button type="button" id="set-now" class="${btnMain}" ${sync.busy ? 'disabled' : ''}>${sync.busy ? 'Buscando…' : 'Buscar móviles nuevos ahora'}</button>
-      ${P('Se hace solo una vez por semana al abrir el archivo con conexión. Los modelos nuevos entran con la nota que debería dar su chip.')}
+      ${P('Se hace solo una vez por semana, al abrir la página con wifi. Los modelos nuevos entran con la nota que debería dar su chip.')}
       ${H('Guardar')}
       <button type="button" id="set-save" class="${btnGhost}">Guardar una copia ya actualizada</button>
       ${P('Descarga este mismo programa con el catálogo de hoy dentro. Sirve sin conexión y para pasarlo a otro móvil.')}
@@ -2543,7 +2578,7 @@
       if (this.stream) this.stream.getTracks().forEach(t => t.stop());
       this.stream = null; $('cam-preview').srcObject = null;
       $('cam-preview').classList.add('hidden'); $('cam-placeholder').classList.remove('hidden');
-      $('btn-cam-test').textContent = 'Probar sensor óptico';
+      $('btn-cam-test').textContent = 'Probar cámara';
     },
     async toggle() {
       if (this.busy) return;
@@ -2709,6 +2744,7 @@
     const act = a => {
       if (a === 'run') { closeModal(); setView('bench'); if (state.mode === 'endless') { state.mode = 'quick'; renderModeButtons(); } startRun(); }
       else if (a === 'pick') openPicker();
+      else if (a === 'share') shareMine();
       else if (a === 'mine') {
         if ($('comp-place').dataset.here) { openMine(); return; }
         state.gpuApi = ''; state.query = $('comp-q').value = ''; if (state.cat === 'news') state.cat = 'similar';

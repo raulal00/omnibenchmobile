@@ -53,6 +53,10 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   #hw-band { grid-column: 1 / -1; } #bench-panel { height: 100%; } #bench-ctl { position: sticky; top: 0; bottom: auto; }
   #bench-matrix { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* Móvil alto: el índice aprovecha el hueco */
+@media (max-width: 639px) and (min-height: 760px) {
+  #score-ring { width: min(100%, 7.25rem); height: auto; aspect-ratio: 1; } #score-val { font-size: 1.6rem; }
+}
 /* Tableta y escritorio: el espacio se usa para leer mejor */
 @media (min-width: 640px) and (min-height: 760px) {
   #score-ring { width: 11rem; height: 11rem; } #score-val { font-size: 2.5rem; } #score-caption, #score-badge, #score-subline { font-size: 13px; } #score-badge { max-width: 130px; }

@@ -55,6 +55,7 @@ test('añade móviles nuevos, calcula su nota y descarta rumores', opts, async (
   assert.match(await pg.innerText('#sync-label'), /168 móviles/);
   assert.equal(await pg.innerText('#hw-name'), 'Galaxy S99 Ultra');
   const c = JSON.parse(await pg.evaluate('localStorage.ob7_refdb'));
+  await pg.click('[data-view=compare]'); await pg.click('[data-cat=news]'); assert.match(await pg.innerText('#leaderboard'), /Vivo Raro\s+Nuevo|vivo Raro\s+Nuevo/i);
   assert.equal(c.chips['Snapdragon 8 Elite Gen 9'].cpu, '2xORYON4P@5.6+6xORYON4M@4.4');
   assert.ok(!c.devices.some(d => /Rumor/.test(d.n))); assert.equal(await pg.evaluate('window.PWN'), undefined);
   await pg.click('[data-view=compare]'); await pg.click('[data-cat=multi]');
@@ -69,11 +70,25 @@ test('añade móviles nuevos, calcula su nota y descarta rumores', opts, async (
   assert.deepEqual(off.errors, []); await off.context().close();
   assert.deepEqual(pg.errors, []);
 });
+test('agrupa los móviles que comparten chip y muestra la lista al tocar', opts, async () => {
+  const pg = await open(false); await pg.goto(page); await pg.waitForTimeout(800);
+  await pg.click('[data-view=compare]'); await pg.click('[data-cat=multi]');
+  const chips = await pg.locator('[data-dev]').evaluateAll(l => l.map(b => b.querySelector('.block.text-\\[11px\\]').textContent.split(' · ')[0]));
+  assert.equal(new Set(chips).size, chips.length, chips.join());
+  await pg.locator('[data-dev^="chip:Snapdragon 8 Elite Gen 5"]').click();
+  assert.match(await pg.innerText('#modal-sub'), /^\d+ móviles/);
+  await pg.locator('#modal-body [data-dev]', { hasText: 'Galaxy S26 Ultra' }).click();
+  assert.equal(await pg.innerText('#modal-title'), 'Galaxy S26 Ultra');
+  await pg.click('#modal-body [data-mine]'); await pg.click('[data-cat=multi]');
+  assert.match(await pg.innerText('#leaderboard'), /Galaxy S26 Ultra\s+Tu modelo/);
+  assert.deepEqual(pg.errors, []);
+});
 test('ejecuta la prueba completa y coloca el móvil en la tabla', { ...opts, timeout: 120000 }, async () => {
   const pg = await open(false); await pg.goto(page); await pg.waitForTimeout(800);
   await pg.click('#btn-start');
   await pg.waitForFunction("document.querySelector('#stage-go') && !document.querySelector('#stage-go').classList.contains('hidden')", null, { timeout: 100000 });
   assert.ok(+(await pg.innerText('#score-val')).replace(/\D/g, '') > 0);
+  assert.equal(await pg.evaluate("document.querySelector('#wave-canvas').parentElement.classList.contains('hidden')"), false);
   await pg.click('#stage-go'); assert.equal(await pg.locator('[aria-current=true][data-dev]').count(), 1);
   const cells = await pg.locator('[data-dev] > span:last-child').allInnerTexts();
   const v = cells.map(t => t.split('·').map(x => +x.replace(/\D/g, ''))).map(([a, b]) => a * b);
