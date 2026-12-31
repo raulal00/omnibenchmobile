@@ -1951,7 +1951,7 @@
     const hit = d => `${d.b} ${d.n} ${d.c}`.toLowerCase().includes(q);
     if (state.cat === 'news' && !q) {
       const y = lastYear(), l = catalog.devices.filter(d => d[key] || d.est === 'none'), n = l.filter(d => isNew(d) || d.y === y).length;
-      return l.filter(d => isNew(d) || d.y >= (n < 12 ? y - 1 : y)).sort((a, b) => isNew(b) - isNew(a) || (isNew(a) ? b.add.localeCompare(a.add) : 0) || b.y - a.y || b.cpu - a.cpu);
+      return l.filter(d => isNew(d) || d.y >= (n < 12 ? y - 1 : y)).sort((a, b) => b.y - a.y || isNew(b) - isNew(a) || b.cpu - a.cpu);
     }
     const all = me && (q || inTable(me, key)) ? [...catalog.devices, me] : catalog.devices;
     let l = q ? all.filter(hit) : all.filter(d => inTable(d, key));
@@ -2328,7 +2328,7 @@
     if (['Samsung', 'Google', 'Sony', 'Asus'].includes(b)) s = s.replace(new RegExp(`^${b}\\s+`, 'i'), '');
     else if (!/^(iphone|iqoo|redmi|poco|nubia|cmf)/i.test(s) && !s.toLowerCase().startsWith(b.toLowerCase())) s = `${b} ${s}`;
     if (s.toLowerCase().startsWith(b.toLowerCase() + ' ')) s = b + s.slice(b.length);
-    return s.replace(/\s5G$/, '').replace(/^(Galaxy) s(\d)/, '$1 S$2').replace(/\bfe\b/, 'FE');
+    return s.replace(/^POCO\b/, 'Poco').replace(/^Motorola (?=Moto )/, '').replace(/\s5G$/, '').replace(/^(Galaxy) s(\d)/, '$1 S$2').replace(/\bfe\b/, 'FE');
   }
   async function getJson(url, ms = 20000) {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
@@ -2792,7 +2792,7 @@
         setProg(0); setArc(0); renderScore(); renderBenchMatrix(state.lastRun ? state.lastRun.results : {}, null);
         state.wave = []; state.waveTemp = []; state.waveRefLine = null; drawWave();
         $('wave-label').textContent = 'Estabilidad'; $('wave-metric').textContent = '';
-        $('hud-left').textContent = 'LISTO'; $('hud-right').textContent = '';
+        $('hud-left').textContent = ''; $('hud-right').textContent = '';
         $('stress-chart-wrap').classList.add('hidden');
         const stress = state.mode === 'endless';
         setStage(true, 'sensors', stress ? 'Prueba de estrés' : '12 pruebas de hardware', stress ? 'Elige qué cargar y durante cuánto tiempo.' : 'Procesador, memoria, gráficos, IA, pantalla, red y sensores.');

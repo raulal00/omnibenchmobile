@@ -45,14 +45,14 @@ async function open(online, init = '') {
 
 test('sin conexión: abre, muestra el catálogo y no falla', opts, async () => {
   const pg = await open(false); await pg.goto(page); await pg.waitForTimeout(1500);
-  assert.match(await pg.innerText('#sync-label'), /165 móviles/);
+  assert.match(await pg.innerText('#sync-label'), /181 móviles/);
   await pg.click('[data-view=compare]'); assert.ok(await pg.locator('[data-dev]').count() >= 4);
   assert.deepEqual(pg.errors, []);
 });
 test('añade móviles nuevos, calcula su nota y descarta rumores', opts, async () => {
   const pg = await open(true); await pg.goto(page);
   await pg.waitForFunction("(localStorage.ob7_sync||'').includes('ok')"); await pg.waitForTimeout(300);
-  assert.match(await pg.innerText('#sync-label'), /168 móviles/);
+  assert.match(await pg.innerText('#sync-label'), /184 móviles/);
   assert.equal(await pg.innerText('#hw-name'), 'Galaxy S99 Ultra');
   const c = JSON.parse(await pg.evaluate('localStorage.ob7_refdb'));
   await pg.click('[data-view=compare]'); await pg.click('[data-cat=news]'); assert.match(await pg.innerText('#leaderboard'), /Vivo Raro\s+Nuevo|vivo Raro\s+Nuevo/i);
@@ -66,7 +66,7 @@ test('añade móviles nuevos, calcula su nota y descarta rumores', opts, async (
   // La copia descargada se abre sin red y conserva el móvil nuevo
   const copy = join(mkdtempSync(join(tmpdir(), 'omnibench-')), 'copia.html'); await dl.saveAs(copy); await pg.context().close();
   const off = await open(false); await off.goto(pathToFileURL(copy).href); await off.waitForTimeout(1200);
-  assert.match(await off.innerText('#sync-label'), /168 móviles/); assert.equal(await off.innerText('#hw-name'), 'Galaxy S99 Ultra');
+  assert.match(await off.innerText('#sync-label'), /184 móviles/); assert.equal(await off.innerText('#hw-name'), 'Galaxy S99 Ultra');
   assert.deepEqual(off.errors, []); await off.context().close();
   assert.deepEqual(pg.errors, []);
 });
