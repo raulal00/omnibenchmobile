@@ -7,6 +7,10 @@
    * 1. ICONOGRAFÍA VECTORIAL, CONSTANTES Y CATÁLOGO DE REFERENCIA
    * ===================================================================== */
   const ICONS = {
+    speaker: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+    vibra: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="16" rx="1.5"/><path d="M4.5 9v6M2 11v2M19.500 9v6M22 11v2"/></svg>',
+    tilt: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(18 12 12)"/><path d="M3 8a10 10 0 0 0 0 8M21 8a10 10 0 0 1 0 8"/></svg>',
+    plug: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 5 13h6l-1 9 8-11h-6z"/></svg>',
     cpuSingle: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>',
     cpuMulti:  '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
     gpu:       '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
@@ -24,19 +28,18 @@
   const KEYS = {
     THEME: 'ob7_theme',
     HISTORY: 'ob7_history',
-    BEST: 'ob7_best',
     REF_DB: 'ob7_refdb',
-    FEED: 'ob7_feed',
     TIER: 'ob7_tier',
     OPTS: 'ob8_opts',
-    STRESS_CFG: 'ob7_stress_cfg'
+    STRESS_CFG: 'ob7_stress_cfg',
+    CHECK: 'ob9_check'
   };
   /* El catálogo viaja dentro del archivo (<script id="seed">). Al abrirse, la app busca móviles nuevos
    * en una base abierta y guarda el resultado en el navegador; siempre gana la copia más reciente. */
   const SEED = JSON.parse(document.getElementById('seed').textContent);
 
   // Versión de los núcleos de medida: los resultados de otra versión no son comparables y se descartan.
-  const REV = 3, VERSION = '1.2';
+  const REV = 3, VERSION = '1.3';
   // flag = valor bruto que equivale a 1000 puntos (gama alta actual). La CPU usa la mediana del Top 10 del catálogo.
   const PERF = { entry: 0.22, mid: 0.38, high: 0.62, flagship: 1, desktop: 1.3 };
   const HWIO = { entry: 0.5, mid: 0.7, high: 0.9, flagship: 1, desktop: 1.1 };
@@ -210,7 +213,7 @@
     myDevice: (id => moved[id] || id)(loadStore('ob7_mydevice', null)),
     media: null,
     pgroup: 'core',
-    labTab: 'touch',
+    labTab: 'check',
     cat: 'similar',
     page: -1,
     query: '',
@@ -311,9 +314,16 @@
   }
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   let modalReturn = null;
+  // El botón Atrás del móvil cierra lo que esté abierto en vez de salir de la página
+  const backOk = (() => { try { return window.top === window.self; } catch (e) { return false; } })();
+  let backGuard = false;
+  function guardBack() { if (backOk && !backGuard) { try { history.pushState({ ob: 1 }, ''); backGuard = true; } catch (e) {} } }
   // Con una ventana abierta, el teclado y el lector de pantalla no salen de ella
   const lockPage = on => document.querySelectorAll('body > header, body > main, body > nav').forEach(e => { e.inert = on; });
+  let onModalClose = null;
+  const endModal = () => { const f = onModalClose; onModalClose = null; if (f) f(); };
   function openModal(title, sub, html) {
+    endModal(); guardBack();
     if ($('modal-backdrop').classList.contains('hidden')) modalReturn = document.activeElement;
     $('modal-title').textContent = title;
     $('modal-sub').textContent = sub || '';
@@ -326,7 +336,7 @@
   function closeModal() {
     $('modal-backdrop').classList.add('hidden');
     $('modal-body').innerHTML = '';
-    lockPage(false);
+    lockPage(false); endModal();
     if (modalReturn && modalReturn.isConnected) modalReturn.focus({ preventScroll: true });
   }
   function setProg(pct, label) {
@@ -1478,7 +1488,8 @@
   function standingText() {
     const m = measured(), p = m && placeOf('cpu', m.cpu);
     if (!p) return 'Mira Piezas y Móviles para ver el detalle.';
-    return `Puesto ${p.pos} de ${p.total} en CPU`;
+    const t = trend();
+    return `Puesto ${p.pos} de ${p.total} en CPU${t && Math.abs(t.diff) >= 3 ? ` · ${signed(t.diff)} que la prueba anterior` : ''}`;
   }
   function showDone(title) {
     setStage(true, 'cpuSingle', title, standingText());
@@ -1870,7 +1881,7 @@
     if (!idx) { $('score-val').textContent = '—'; $('score-badge').textContent = 'Listo'; $('score-subline').textContent = '1000 = gama alta'; setArc(0, '#0071e3'); return; }
     $('score-val').textContent = fmt(idx);
     $('score-badge').textContent = idx >= 850 ? 'Gama alta' : idx >= 550 ? 'Media-alta' : idx >= 330 ? 'Gama media' : 'Entrada';
-    $('score-subline').textContent = `Chip ${fmt(indexOf(res, 'core'))} · Resto ${fmt(indexOf(res, 'io'))}`;
+    $('score-subline').textContent = `Chip\u00a0${fmt(indexOf(res, 'core'))} · Resto\u00a0${fmt(indexOf(res, 'io'))}`;
     setArc(Math.min(100, idx / 10), '#0071e3');
   }
 
@@ -2050,6 +2061,27 @@
     el.dataset.here = here ? '1' : '';
   }
   const PLACE = { get ai() { return `IA ${myApi() === 'metal' ? 'iPhone' : 'Android'}`; }, cpu: 'CPU', sc: 'un núcleo', mc: 'multinúcleo', get gpu() { return `gráficos ${myApi() === 'metal' ? 'iPhone' : 'Android'}`; } };
+  /* Pruebas anteriores de este mismo móvil. Se compara solo la parte del chip, y solo entre pruebas con las mismas piezas:
+   * si no, activar la cámara o quedarse sin gráfica parecería una mejora o un empeoramiento. */
+  function trend() {
+    const run = state.lastRun; if (!run) return null;
+    const parts = r => TESTS.filter(t => t.group === 'core' && r[t.id] && r[t.id].raw > 0).map(t => t.id + (r[t.id].kind || '')).join(), mine = parts(run.results);
+    // Añadir una medida suelta del Lab reescribe la última prueba: no hay que compararla consigo misma
+    const same = r => r.cpuSingle && run.results.cpuSingle && r.cpuSingle.raw === +run.results.cpuSingle.raw.toPrecision(5);
+    const list = (loadStore(KEYS.HISTORY, []) || []).filter(h => h && h.raws && h.rev === REV && h.t < run.t && !same(h.raws) && (h.d || null) === (run.device || null) && parts(h.raws) === mine);
+    if (!mine || !list.length) return null;
+    const now = indexOf(run.results, 'core'), old = list.map(h => ({ t: h.t, v: indexOf(h.raws, 'core') })), best = Math.max(...old.map(o => o.v));
+    return { now, prev: old[0].v, diff: Math.round(100 * (now / old[0].v - 1)), best, slow: now < best * 0.85, all: [...old.slice(0, 9).reverse(), { t: run.t, v: now }] };
+  }
+  const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}\u00a0%`;
+  function trendCard() {
+    const t = trend(); if (!t) return '';
+    const top = Math.max(...t.all.map(o => o.v));
+    return `<div class="${box} p-2.5"><div class="flex justify-between gap-2 text-[12px] font-semibold"><span>Tus últimas pruebas</span><span class="font-mono tnum">${t.diff ? signed(t.diff) : 'Igual'}</span></div>
+      <div class="flex items-end gap-1 h-12 mt-2" role="img" aria-label="Notas del chip, de la más antigua a la última: ${t.all.map(o => o.v).join(', ')}">${t.all.map((o, i) => `<span class="flex-1 max-w-[28px] rounded-sm ${i === t.all.length - 1 ? 'bg-[#0071e3]' : 'bg-zinc-300 dark:bg-zinc-700'}" style="height:${Math.max(6, 100 * o.v / top)}%"></span>`).join('')}</div>
+      <div class="flex justify-between gap-2 text-[11px] text-zinc-600 dark:text-zinc-400 mt-1.5"><span>Chip: ahora ${fmt(t.now)}</span><span>Anterior ${fmt(t.prev)} · mejor ${fmt(Math.max(t.best, t.now))}</span></div>
+      ${t.slow ? '<p class="text-[11px] leading-relaxed text-amber-700 dark:text-amber-400 mt-1.5">Va bastante más lento que en tu mejor prueba. Mira si está caliente, cargando o en ahorro de batería, y repite.</p>' : ''}</div>`;
+  }
   function openMine() {
     const m = measured(); if (!m) return;
     const d = myDevice();
@@ -2063,18 +2095,22 @@
         <div class="h-1 mt-1.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 overflow-hidden"><div class="h-full rounded-full bg-[#0071e3]" style="width:${Math.max(2, p.beats)}%"></div></div>
         ${k === 'cpu' ? '' : `<div class="flex justify-between gap-2 text-[11px] mt-1.5"><span>Medido ${fmt(pts(k, m))}</span>${off ? `<span class="text-zinc-600 dark:text-zinc-400">Esperado ${fmt(pts(k, d))} · ${off}%</span>` : ''}</div>`}</div>`;
     }).join('');
-    openModal(m.n, whenRun(m), `${rows}
+    openModal(m.n, whenRun(m), `${rows}${trendCard()}
       <p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">Los demás móviles llevan la nota que debería dar su chip, así que los puestos son aproximados.${d ? '' : ' Elige tu modelo para compararte con lo que se espera de él.'}</p>
       <div class="grid grid-cols-2 gap-1.5"><button type="button" data-act="run" class="${btnMain}">Repetir prueba</button><button type="button" data-act="share" class="${btnGhost}">Compartir</button></div>
       <button type="button" data-act="pick" class="${btnGhost}">${d ? 'Cambiar modelo' : 'Elegir modelo'}</button>`);
   }
   async function shareMine() {
     const m = measured(); if (!m) return;
-    const p = placeOf('cpu', m.cpu), g = placeOf('gpu', m.gpu), web = location.protocol === 'https:' && !env.kind && !(window.claude && window.claude.use);
-    const text = [`${m.n.replace(/^Tu /, 'Mi ')} en OmniBench: índice ${fmt(indexOf(state.lastRun.results))} (1000 = gama alta actual)`, p && `CPU: puesto ${p.pos} de ${p.total}`, g && `Gráficos ${m.api === 'metal' ? 'iPhone' : 'Android'}: puesto ${g.pos} de ${g.total}`].filter(Boolean).join('\n');
+    const p = placeOf('cpu', m.cpu), g = placeOf('gpu', m.gpu);
+    const text = [`${m.n.replace(/^Tu /, 'Mi ')} en OmniBench: índice ${fmt(indexOf(state.lastRun.results))} (1000 = gama alta actual)`, p && `CPU: puesto ${p.pos} de ${p.total}`, g && `Gráficos ${m.api === 'metal' ? 'iPhone' : 'Android'}: puesto ${g.pos} de ${g.total}`, checkLine()].filter(Boolean).join('\n');
+    await shareText(text);
+  }
+  async function shareText(text) {
+    const web = location.protocol === 'https:' && !env.kind && !(window.claude && window.claude.use);
     const data = { title: 'OmniBench', text, ...(web ? { url: location.origin + location.pathname } : {}) };
     if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    toast(copyText(web ? `${text}\n${data.url}` : text) ? 'Resultado copiado.' : 'No se pudo copiar.');
+    toast(copyText(web ? `${text}\n${data.url}` : text) ? 'Copiado.' : 'No se pudo copiar.');
   }
   function openDeviceModal(id) {
     if (id === ME) { openMine(); return; }
@@ -2102,23 +2138,43 @@
     openModal(d.n, `${d.b} · ${d.c}${d.y ? ` · ${d.y}` : ''}`, `
       ${rows}
       <p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">${esc(why)}</p>
+      ${d.cpu ? `<button type="button" data-with="${esc(d.id)}" class="${btnGhost}">Comparar con otro móvil</button>` : ''}
       ${same ? `<button type="button" data-unset class="${btnGhost}">Ya no es mi móvil</button>` : `<button type="button" data-mine="${esc(d.id)}" class="${btnGhost}">Este es mi móvil</button>`}`);
   }
-  function openPicker(q = '') {
-    openModal('¿Qué móvil tienes?', state.hw.model ? `Detectado: ${state.hw.model}` : 'El navegador no revela el modelo exacto', `
+  function openPicker(q = '', against = '') {
+    const rival = deviceById(against);
+    openModal(rival ? 'Comparar con…' : '¿Qué móvil tienes?', rival ? rival.n : state.hw.model ? `Detectado: ${state.hw.model}` : 'El navegador no revela el modelo exacto', `
       <input id="pick-q" type="search" placeholder="Buscar modelo o chip" aria-label="Buscar modelo" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl text-base bg-zinc-100 dark:bg-surface-850 border border-black/[0.06] dark:border-white/[0.08] focus:outline-none focus:ring-2 focus:ring-[#0071e3]">
       <div id="pick-list" class="${box} divide-y divide-black/[0.05] dark:divide-white/[0.06] max-h-[38dvh] overflow-y-auto"></div>
       <p class="text-[11px] text-zinc-600 dark:text-zinc-400">¿No aparece? Busca novedades desde el engranaje.</p>`);
     const input = $('pick-q'); input.value = q;
     const draw = () => {
       const s = input.value.trim().toLowerCase();
-      let l = catalog.devices.filter(d => `${d.b} ${d.n} ${d.c}`.toLowerCase().includes(s));
+      let l = catalog.devices.filter(d => `${d.b} ${d.n} ${d.c}`.toLowerCase().includes(s) && !(rival && (d.id === rival.id || !d.cpu)));
       const guess = d => state.hw.ios && d.scr === state.hw.css ? 0 : state.hw.ios && d.b === 'Apple' ? 1 : 2;
       l = [...l].sort((a, b) => guess(a) - guess(b) || b.y - a.y || b.cpu - a.cpu);
-      $('pick-list').innerHTML = l.slice(0, 60).map(d => `<button type="button" data-mine="${esc(d.id)}" class="w-full px-3 py-2.5 text-left flex justify-between gap-2 hover:bg-zinc-100 dark:hover:bg-surface-850"><span class="text-xs font-medium truncate">${esc(d.n)}</span><span class="text-[11px] text-zinc-600 dark:text-zinc-400 shrink-0">${guess(d) === 0 ? 'Coincide la pantalla' : d.y || ''}</span></button>`).join('')
+      $('pick-list').innerHTML = l.slice(0, 60).map(d => `<button type="button" ${rival ? `data-vs="${esc(rival.id)}|${esc(d.id)}"` : `data-mine="${esc(d.id)}"`} class="w-full px-3 py-2.5 text-left flex justify-between gap-2 hover:bg-zinc-100 dark:hover:bg-surface-850"><span class="text-xs font-medium truncate">${esc(d.n)}</span><span class="text-[11px] text-zinc-600 dark:text-zinc-400 shrink-0">${!rival && guess(d) === 0 ? 'Coincide la pantalla' : d.y || ''}</span></button>`).join('')
         || '<div class="p-4 text-center text-xs text-zinc-600 dark:text-zinc-400">No está en el catálogo.</div>';
     };
     input.addEventListener('input', draw); draw();
+  }
+  function openVersus(ida, idb) {
+    const a = deviceById(ida), b = deviceById(idb); if (!a || !b || !a.cpu || !b.cpu) return;
+    const same = a.c === b.c && a.g === b.g, cross = a.api !== b.api;
+    const rows = [['Un núcleo', 'sc'], ['Multinúcleo', 'mc'], ['Gráficos', 'gpu']].map(([label, k]) => {
+      const x = pts(k, a), y = pts(k, b); if (!x || !y) return '';
+      const apart = cross && byApi(k), top = Math.max(x, y), bar = (v, n, win) => `<div class="flex items-center gap-2 text-[11px]"><span class="w-28 truncate ${win ? 'font-semibold' : 'text-zinc-600 dark:text-zinc-400'}">${esc(n)}</span><span class="flex-1 h-1.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 overflow-hidden"><span class="block h-full rounded-full ${win ? 'bg-[#0071e3]' : 'bg-zinc-400'}" style="width:${100 * v / top}%"></span></span><span class="w-12 text-right font-mono tnum font-semibold">${fmt(v)}</span></div>`;
+      if (apart) return `<div class="${box} p-2.5 text-[12px] flex justify-between gap-2"><span class="font-semibold">${label}</span><span class="text-right text-zinc-600 dark:text-zinc-400">No comparable entre iPhone y Android</span></div>`;
+      return `<div class="${box} p-2.5 space-y-1.5"><div class="flex justify-between text-[12px] font-semibold"><span>${label}</span><span class="font-mono tnum">${x === y ? 'Igual' : `+${Math.round(100 * (top / Math.min(x, y) - 1))}%`}</span></div>${bar(x, a.n, x > y)}${bar(y, b.n, y > x)}</div>`;
+    }).join('');
+    const [hi, lo] = a.cpu >= b.cpu ? [a, b] : [b, a], gap = Math.round(100 * (hi.cpu / lo.cpu - 1));
+    const verdict = same ? 'Llevan el mismo chip: deberían rendir igual.' : gap < 5 ? 'En procesador deberían ir muy parejos.' : `En procesador, ${hi.n} debería rendir un ${gap}\u00a0% más.`;
+    openModal(`${a.n} y ${b.n}`, 'Nota esperada por su chip', `
+      <p class="text-xs font-semibold">${esc(verdict)}</p>
+      ${rows}
+      <div class="${box} px-3 divide-y divide-black/[0.05] dark:divide-white/[0.06] text-[12px]">${[a, b].map(d => `<div class="py-2 flex justify-between gap-2"><span class="font-medium truncate">${esc(d.n)}</span><span class="text-zinc-600 dark:text-zinc-400 text-right shrink-0">${esc(d.c)}${d.y ? ` · ${d.y}` : ''}</span></div>`).join('')}</div>
+      <p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">No tiene en cuenta cámara, batería, pantalla ni refrigeración.</p>
+      <button type="button" data-with="${esc(a.id)}" class="${btnGhost}">Cambiar el segundo móvil</button>`);
   }
   function setMyDevice(id) {
     state.myDevice = id; state.page = -1; saveStore('ob7_mydevice', id);
@@ -2453,7 +2509,7 @@
     const S = (t, ...ps) => `<section class="space-y-1.5"><h3 class="text-xs font-semibold">${t}</h3>${ps.map(p => `<p class="text-[12px] text-zinc-600 dark:text-zinc-300 leading-relaxed">${p}</p>`).join('')}</section>`;
     openModal('Acerca de OmniBench', `Versión ${VERSION} · catálogo del ${fmtDate(catalog.updatedAt)}`, `
       ${S('Qué mide', 'Doce pruebas que se ejecutan de verdad en tu móvil, dentro del navegador. 1000 puntos equivalen a la gama alta actual.', 'El navegador no da acceso al chip de IA dedicado ni a los sensores de temperatura: la IA se mide en la gráfica y la temperatura del modo Estrés es una estimación.', 'Los demás móviles de las tablas no se han probado uno a uno: su nota es la que debería dar su chip en esta misma prueba, calculada con sus núcleos, frecuencias y gráfica. Es orientativa.')}
-      ${S('Tu privacidad', 'No hay cuentas, anuncios ni seguimiento. El vídeo y el sonido se analizan en el móvil: no se guardan ni se envían.', 'Tus resultados y ajustes se quedan en este navegador. Puedes borrar el historial en Ajustes.', 'Solo hay dos conexiones a internet: la prueba de red descarga datos de Cloudflare y la búsqueda de móviles nuevos consulta TechAPI en GitHub. Como en cualquier descarga, esos servicios ven tu dirección IP.')}
+      ${S('Tu privacidad', 'No hay cuentas, anuncios ni seguimiento. El vídeo y el sonido se analizan en el móvil: no se guardan ni se envían.', 'Tus resultados, la revisión a mano y los ajustes se quedan en este navegador. Puedes borrar el historial en Ajustes y la revisión en el Lab.', 'Solo hay dos conexiones a internet: la prueba de red descarga datos de Cloudflare y la búsqueda de móviles nuevos consulta TechAPI en GitHub. Como en cualquier descarga, esos servicios ven tu dirección IP.')}
       ${S('Datos', `Móviles y chips: ${L('https://github.com/GetTechAPI/TechAPI', 'TechAPI')}, con licencia ${L('https://creativecommons.org/licenses/by-sa/4.0/deed.es', 'CC BY-SA 4.0')}, adaptados para este catálogo.`, 'Las notas son propias de OmniBench. El archivo no incluye puntuaciones de otros programas de medida.')}
       ${S('Marcas y licencias', 'OmniBench es un proyecto independiente, sin relación con los fabricantes que aparecen. Los nombres de móviles y chips son de sus dueños.', `Código y avisos de fallos: ${L('https://github.com/raulal00/omnibenchmobile', 'GitHub')}.`, `Tipografías ${L('https://github.com/rsms/inter', 'Inter')} y ${L('https://github.com/JetBrains/JetBrainsMono', 'JetBrains Mono')}, con licencia SIL Open Font 1.1.`)}
       <button type="button" id="about-back" class="${btnGhost}">Volver a Ajustes</button>`);
@@ -2605,12 +2661,205 @@
       finally { this.busy = false; }
     }
   };
+  /* =====================================================================
+   * 9b. REVISIÓN GUIADA: LO QUE NINGUNA MEDIDA PUEDE JUZGAR SOLA
+   * =====================================================================
+   * Pensada para comprobar un móvil de segunda mano o uno que se ha caído. No da puntos: solo «bien» o «problema». */
+  const stage = {
+    open: false, done: null,
+    show() {
+      return new Promise(resolve => {
+        this.open = true; guardBack(); lockPage(true);
+        const el = $('check-stage'); el.classList.remove('hidden');
+        try { const f = el.requestFullscreen && el.requestFullscreen({ navigationUI: 'hide' }); if (f && f.catch) f.catch(() => {}); } catch (e) {}
+        this.done = v => {
+          this.open = false; this.done = null; lockPage(false); el.classList.add('hidden'); el.style.background = '';
+          el.onpointerdown = el.onpointermove = el.onpointerup = el.onpointercancel = $('check-end').onclick = null;
+          $('check-end').classList.add('hidden'); $('check-canvas').width = 1;
+          if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+          resolve(v);
+        };
+      });
+    },
+    close(v = null) { if (this.done) this.done(v); },
+    hint(txt, color) { const h = $('check-hint'); h.textContent = txt; h.style.color = color; h.style.opacity = 1; clearTimeout(this.ht); this.ht = setTimeout(() => { h.style.opacity = 0; }, 1800); }
+  };
+  // Pregunta con dos respuestas. Las comprobaciones devuelven true (bien), false (problema), null (saltada) o undefined (salir)
+  function ask(title, sub, html, yes = 'Va bien', no = 'Hay un problema') {
+    return new Promise(resolve => {
+      openModal(title, sub, `${html}<div class="grid grid-cols-2 gap-1.5"><button type="button" id="ask-no" class="${btnGhost}">${no}</button><button type="button" id="ask-yes" class="${btnMain}">${yes}</button></div>`);
+      let v;
+      onModalClose = () => resolve(v);
+      $('ask-yes').addEventListener('click', () => { v = true; closeModal(); });
+      $('ask-no').addEventListener('click', () => { v = false; closeModal(); });
+    });
+  }
+  const para = t => `<p class="text-[12px] leading-relaxed text-zinc-600 dark:text-zinc-300">${t}</p>`;
+  async function checkPixels() {
+    const el = $('check-stage'), colors = [['#ffffff', '#3f3f46'], ['#000000', '#d4d4d8'], ['#ff0000', '#ffffff'], ['#00ff00', '#18181b'], ['#0000ff', '#ffffff'], ['#808080', '#ffffff']];
+    let i = 0;
+    const paint = () => { el.style.background = colors[i][0]; stage.hint(i ? `${i + 1} de ${colors.length}` : 'Busca puntos, líneas o manchas. Toca para cambiar de color.', colors[i][1]); };
+    const p = stage.show(); paint();
+    let armed = 0; setTimeout(() => { armed = 1; }, 250); // el toque que abre la prueba no debe pasar de color
+    el.onpointerup = () => { if (!armed) return; if (++i < colors.length) paint(); else stage.close(true); };
+    if (!await p) return undefined;
+    return ask('Píxeles y manchas', '¿Se veía la pantalla limpia?', para('Un problema sería un punto que no cambia de color, una línea, una sombra o una zona con otro tono.'), 'Sí, limpia', 'He visto algo');
+  }
+  async function checkZones() {
+    const el = $('check-stage'), cv = $('check-canvas'), end = $('check-end');
+    const p = stage.show();
+    await sleep(320); if (!stage.open) return undefined; // la pantalla completa cambia el tamaño
+    let cols, rows, hit, left, idle = 0;
+    const size = () => {
+      const w = el.clientWidth, h = el.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      cols = Math.max(5, Math.round(w / 48)); rows = Math.max(5, Math.round(h / 48)); hit = new Uint8Array(cols * rows); left = hit.length;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      const c = cv.getContext('2d'); c.fillStyle = '#18181b'; c.fillRect(0, 0, cv.width, cv.height);
+      c.strokeStyle = '#3f3f46'; c.lineWidth = 1; c.beginPath();
+      for (let i = 1; i < cols; i++) { const x = Math.round(cv.width * i / cols) + 0.5; c.moveTo(x, 0); c.lineTo(x, cv.height); }
+      for (let i = 1; i < rows; i++) { const y = Math.round(cv.height * i / rows) + 0.5; c.moveTo(0, y); c.lineTo(cv.width, y); }
+      c.stroke();
+    };
+    const mark = (x, y) => {
+      const i = Math.floor(cols * x / el.clientWidth), j = Math.floor(rows * y / el.clientHeight), k = j * cols + i;
+      if (i < 0 || j < 0 || i >= cols || j >= rows || hit[k]) return;
+      hit[k] = 1; left--;
+      const c = cv.getContext('2d'), a = Math.round(cv.width * i / cols), b = Math.round(cv.height * j / rows);
+      c.fillStyle = '#0071e3'; c.fillRect(a + 1, b + 1, Math.round(cv.width * (i + 1) / cols) - a - 1, Math.round(cv.height * (j + 1) / rows) - b - 1);
+    };
+    size(); stage.hint('Pasa el dedo por toda la pantalla hasta pintarla entera', '#ffffff');
+    const last = new Map(), wait = () => { clearTimeout(idle); idle = setTimeout(() => { if (stage.open) end.classList.remove('hidden'); }, 1500); };
+    const move = e => {
+      const from = last.get(e.pointerId); if (!from) return;
+      // Entre dos muestras se pinta el camino recorrido; un salto grande (la pantalla ha dejado de sentir el dedo) no se rellena
+      const dx = e.clientX - from.x, dy = e.clientY - from.y, d = Math.hypot(dx, dy), n = d > 160 ? 0 : Math.ceil(d / 12);
+      for (let i = 1; i < n; i++) mark(from.x + dx * i / n, from.y + dy * i / n);
+      mark(e.clientX, e.clientY); last.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (!left) { clearTimeout(idle); stage.close('full'); }
+    };
+    el.onpointerdown = e => { if (e.target === end) return; try { el.setPointerCapture(e.pointerId); } catch (x) {} last.set(e.pointerId, { x: e.clientX, y: e.clientY }); end.classList.add('hidden'); clearTimeout(idle); move(e); };
+    el.onpointermove = move;
+    el.onpointerup = el.onpointercancel = e => { last.delete(e.pointerId); if (!last.size) wait(); };
+    end.onclick = () => stage.close('part'); wait();
+    const r = await p; clearTimeout(idle);
+    if (r === 'full') { toast('Toda la pantalla responde.'); return true; }
+    if (!r) return undefined;
+    const pct = Math.round(100 * (1 - left / hit.length));
+    const ok = await ask('Zonas táctiles', `Has pintado el ${pct} %`, para('¿Alguna zona se quedó sin pintar aunque pasaras el dedo por encima? En los bordes puede ser la funda o el gesto del sistema.'), 'No, ninguna', 'Sí, no responde');
+    // Sin haber pasado por casi toda la pantalla no se puede dar por buena
+    if (ok === true && pct < 90) { toast('Sin guardar: pinta casi toda la pantalla para darla por buena.'); return null; }
+    return ok;
+  }
+  function beep(pan) {
+    const ctx = audio.wake(); if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + 0.05;
+    o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(880, t + 0.7);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.04); g.gain.setValueAtTime(0.5, t + 0.65); g.gain.linearRampToValueAtTime(0, t + 0.75);
+    o.connect(g);
+    if (ctx.createStereoPanner) { const s = ctx.createStereoPanner(); s.pan.value = pan; g.connect(s); s.connect(ctx.destination); } else g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.8);
+  }
+  function checkSpeakers() {
+    const side = (id, t) => `<div id="${id}" class="${box} py-4 text-center text-xs font-semibold transition">${t}</div>`;
+    const answer = ask('Altavoces', 'Sube el volumen', `<div class="grid grid-cols-2 gap-1.5">${side('spk-l', 'Izquierda')}${side('spk-r', 'Derecha')}</div>${para('¿Suenan los dos lados, limpios y sin chasquidos? Con el móvil en horizontal se distinguen mejor. Algunos modelos tienen un solo altavoz.')}<button type="button" id="ask-again" class="${btnGhost}">Repetir el sonido</button>`, 'Suenan bien');
+    const lit = (id, on) => { const e = $(id); if (e) e.style.outline = on ? '2px solid #0071e3' : ''; };
+    let turn = 0;
+    const play = async () => {
+      const me = ++turn, alive = () => me === turn && $('spk-l');
+      for (const [id, pan] of [['spk-l', -1], ['spk-r', 1]]) { if (!alive()) return; ['spk-l', 'spk-r'].forEach(x => lit(x, x === id)); beep(pan); await sleep(1100); }
+      if (alive()) lit('spk-r', false);
+    };
+    $('ask-again').addEventListener('click', play); play();
+    return answer.finally(() => { turn++; });
+  }
+  function checkVibration() {
+    const buzz = () => { try { navigator.vibrate([250, 150, 250, 150, 500]); } catch (e) {} };
+    const answer = ask('Vibración', 'Dos pulsos cortos y uno largo', `${para('¿Los has notado? Si no, mira que el móvil no tenga la vibración desactivada.')}<button type="button" id="ask-again" class="${btnGhost}">Repetir</button>`, 'Sí, vibra', 'No vibra');
+    $('ask-again').addEventListener('click', buzz); buzz();
+    return answer.finally(() => { try { navigator.vibrate(0); } catch (e) {} });
+  }
+  async function checkMotion() {
+    await perm.motion();
+    const line = (id, t) => `<div class="flex items-center gap-2 text-[12px]"><span class="w-32">${t}</span><span class="flex-1 h-1.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 overflow-hidden"><span id="${id}" class="block h-full rounded-full bg-[#0071e3]" style="width:0"></span></span></div>`;
+    let lo = [99, 99], hi = [-99, -99], seen = 0, over = false;
+    const answer = ask('Giro y movimiento', 'Mueve el móvil', `<div class="${box} p-3 space-y-2.5">${line('mv-x', 'A los lados')}${line('mv-y', 'Adelante y atrás')}</div><p id="mv-txt" class="text-[12px] leading-relaxed text-zinc-600 dark:text-zinc-300">Inclínalo hacia cada lado hasta llenar las dos barras.</p>`, 'Saltar', 'No responde');
+    const h = e => {
+      const a = e.accelerationIncludingGravity; if (!a || a.x === null || a.y === null || over) return; seen++;
+      [a.x, a.y].forEach((v, i) => { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); });
+      const f = i => Math.min(1, (hi[i] - lo[i]) / 9);
+      ['mv-x', 'mv-y'].forEach((id, i) => { const b = $(id); if (b) b.style.width = `${100 * f(i)}%`; });
+      if (f(0) === 1 && f(1) === 1) { over = 'ok'; toast('El sensor de movimiento responde.'); closeModal(); }
+    };
+    window.addEventListener('devicemotion', h);
+    const quiet = setTimeout(() => { const t = $('mv-txt'); if (t && !seen) t.textContent = perm.s.motion === 'denied' ? 'El navegador ha denegado el permiso de movimiento. Recarga la página y acéptalo.' : 'No llegan datos del sensor. Puede ser el navegador: prueba con Chrome o Safari antes de darlo por roto.'; }, 1800);
+    const r = await answer; window.removeEventListener('devicemotion', h); clearTimeout(quiet);
+    return over === 'ok' ? true : r === true ? null : r;
+  }
+  async function checkCharge() {
+    const b = await withTimeout(navigator.getBattery().catch(() => null), 800, null); if (!b) return null;
+    let ok = false;
+    const answer = ask('Carga', b.charging ? 'Está cargando' : 'No está cargando', para(b.charging ? 'Desenchufa el cable. Si el móvil lo nota, esto se cierra solo.' : 'Enchufa el cargador. Si el móvil lo nota, esto se cierra solo.'), 'Saltar', 'No lo detecta');
+    const h = () => { ok = true; toast(b.charging ? 'El conector de carga funciona.' : 'El móvil detecta el cable.'); closeModal(); };
+    b.addEventListener('chargingchange', h);
+    const r = await answer; b.removeEventListener('chargingchange', h);
+    return ok ? true : r === true ? null : r;
+  }
+  const CHECKS = [
+    { id: 'pixels', icon: 'display', n: 'Píxeles y manchas', d: 'Seis colores a pantalla completa', run: checkPixels, can: () => true },
+    { id: 'zones', icon: 'touch', n: 'Zonas táctiles', d: 'Pinta la pantalla con el dedo', run: checkZones, can: () => navigator.maxTouchPoints > 0 },
+    { id: 'speakers', icon: 'speaker', n: 'Altavoces', d: 'Un sonido a cada lado', run: checkSpeakers, can: () => !!(window.AudioContext || window.webkitAudioContext) },
+    { id: 'vibra', icon: 'vibra', n: 'Vibración', d: 'Tres pulsos', run: checkVibration, can: () => !!navigator.vibrate && state.hw.mobile !== false },
+    { id: 'motion', icon: 'tilt', n: 'Giro y movimiento', d: 'Inclina el móvil', run: checkMotion, can: () => 'DeviceMotionEvent' in window && !env.kind && navigator.maxTouchPoints > 0 },
+    { id: 'charge', icon: 'plug', n: 'Carga', d: 'Enchufa o desenchufa el cable', run: checkCharge, can: () => !!navigator.getBattery && navigator.maxTouchPoints > 0 }
+  ];
+  const checkData = () => { const d = loadStore(KEYS.CHECK, {}); return d && typeof d === 'object' ? d : {}; };
+  function checkLine() {
+    const d = checkData(), done = CHECKS.filter(c => d[c.id]), bad = done.filter(c => !d[c.id].ok);
+    return !done.length ? '' : `Revisión a mano: ${done.length - bad.length} bien${bad.length ? `, ${plural(bad.length, 'problema')} (${bad.map(c => c.n.toLowerCase()).join(', ')})` : ''}`;
+  }
+  function checkReport() {
+    const d = checkData(), last = Math.max(...Object.values(d).map(x => +x.t || 0));
+    return [`Revisión de ${$('hw-name').textContent} con OmniBench, ${new Date(last).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}`, ...CHECKS.map(c => `${c.n}: ${d[c.id] ? (d[c.id].ok ? 'bien' : 'PROBLEMA') : 'sin revisar'}`)].join('\n');
+  }
+  function renderChecks() {
+    const d = checkData(), can = CHECKS.filter(c => c.can()), done = can.filter(c => d[c.id]), bad = done.filter(c => !d[c.id].ok);
+    $('lab-check').innerHTML = `
+      <div class="panel-card rounded-xl px-3 py-2.5 shrink-0 flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-xs font-semibold">${!done.length ? 'Revisa lo que no se puede medir' : bad.length ? `${plural(bad.length, 'problema')} en ${done.length} de ${can.length}` : done.length === can.length ? 'Todo bien' : `${done.length} de ${can.length} revisadas, todo bien`}</div><div class="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">${done.length ? 'No cuenta para el índice' : 'Útil al comprar un móvil usado o tras un golpe'}</div></div>
+        <button type="button" data-act="checks" class="shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 transition">${done.length ? 'Repetir todo' : 'Empezar'}</button></div>
+      <div class="panel-card rounded-2xl shrink-0 divide-y divide-black/[0.05] dark:divide-white/[0.06] overflow-hidden">${CHECKS.map(c => {
+        const r = d[c.id], ok = c.can();
+        return `<button type="button" ${ok ? `data-check="${c.id}"` : 'disabled'} class="w-full px-3 py-2.5 min-h-[52px] flex items-center gap-3 text-left transition ${ok ? 'hover:bg-zinc-50 dark:hover:bg-surface-850' : ''}"><span class="text-zinc-600 dark:text-zinc-400 shrink-0">${ICONS[c.icon]}</span><span class="flex-1 min-w-0"><span class="block text-xs font-semibold truncate">${c.n}</span><span class="block text-[11px] text-zinc-600 dark:text-zinc-400 truncate">${ok ? c.d : 'Este navegador no lo permite'}</span></span><span class="text-[12px] font-semibold shrink-0 ${!ok ? 'text-zinc-600 dark:text-zinc-400' : !r ? 'text-[#0071e3] dark:text-sky-300' : r.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}">${!ok ? '—' : !r ? 'Probar' : r.ok ? 'Bien' : 'Problema'}</span></button>`;
+      }).join('')}</div>
+      ${done.length ? `<div class="grid grid-cols-2 gap-1.5 shrink-0"><button type="button" data-act="check-clear" class="${btnGhost}">Borrar</button><button type="button" data-act="check-share" class="${btnGhost}">Compartir revisión</button></div>` : ''}`;
+  }
+  let checking = false;
+  async function runChecks(ids) {
+    if (checking || state.running) return;
+    checking = true; perm.awake(true);
+    try {
+      for (const id of ids) {
+        const c = CHECKS.find(x => x.id === id); if (!c || !c.can()) continue;
+        const ok = await c.run();
+        if (typeof ok === 'boolean') { const d = checkData(); d[id] = { ok, t: Date.now() }; saveStore(KEYS.CHECK, d); }
+        renderChecks();
+        if (ok === undefined || state.view !== 'lab' || document.hidden) break;
+        if (ids.length > 1) await sleep(250);
+      }
+    } catch (e) { console.warn('Revisión', e); toast('No se pudo hacer esta comprobación.'); } finally { checking = false; perm.awake(false); }
+  }
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement && !stage.open) document.exitFullscreen().catch(() => {}); // llegó tarde: ya se había cerrado
+    if (!document.fullscreenElement && stage.open && stage.full) stage.close();
+    stage.full = !!document.fullscreenElement;
+  });
+
   function setLab(tab) {
     if (tab !== 'mic') micLab.stop(false);
     if (tab !== 'camera') camLab.stop();
     state.labTab = tab;
-    ['touch', 'mic', 'camera'].forEach(k => $(`lab-${k}`).classList.toggle('hidden', k !== tab));
+    ['check', 'touch', 'mic', 'camera'].forEach(k => $(`lab-${k}`).classList.toggle('hidden', k !== tab));
     document.querySelectorAll('.lab-btn').forEach(b => segStyle(b, b.dataset.lab === tab));
+    if (tab === 'check') renderChecks();
     requestAnimationFrame(() => { resizeCanvases(); touchLab.draw(); });
   }
   function setView(v) {
@@ -2737,12 +2986,23 @@
     $('tier-select').addEventListener('change', e => { state.tier = e.target.value; saveStore(KEYS.TIER, state.tier); renderAll(); });
     $('modal-close').addEventListener('click', closeModal);
     $('modal-backdrop').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (stage.open) stage.close(); else closeModal(); } });
+    window.addEventListener('popstate', () => {
+      if (!backGuard) return;
+      backGuard = false;
+      if (stage.open) stage.close();
+      else if (!$('modal-backdrop').classList.contains('hidden')) closeModal();
+      else if (state.view !== 'bench' && !state.running) setView('bench');
+      else history.back();
+    });
     document.addEventListener('click', e => {
-      const t = e.target.closest('[data-piece],[data-rerun],[data-dev],[data-mine],[data-unset]');
+      const t = e.target.closest('[data-piece],[data-rerun],[data-dev],[data-mine],[data-unset],[data-with],[data-vs],[data-check]');
       if (!t) return;
       if (t.dataset.piece) { if (!state.running) openPieceModal(t.dataset.piece); }
       else if (t.dataset.rerun) runSinglePiece(t.dataset.rerun);
+      else if (t.dataset.with) openPicker('', t.dataset.with);
+      else if (t.dataset.vs) openVersus(...t.dataset.vs.split('|'));
+      else if (t.dataset.check) runChecks([t.dataset.check]);
       else if (t.dataset.dev) openDeviceModal(t.dataset.dev);
       else if (t.dataset.mine) setMyDevice(t.dataset.mine);
       else setMyDevice(null);
@@ -2752,6 +3012,9 @@
       if (a === 'run') { closeModal(); setView('bench'); if (state.mode === 'endless') { state.mode = 'quick'; renderModeButtons(); } startRun(); }
       else if (a === 'pick') openPicker();
       else if (a === 'share') shareMine();
+      else if (a === 'checks') { audio.wake(); perm.motion(); runChecks(CHECKS.filter(c => c.can()).map(c => c.id)); }
+      else if (a === 'check-share') shareText(checkReport());
+      else if (a === 'check-clear') { saveStore(KEYS.CHECK, {}); renderChecks(); }
       else if (a === 'mine') {
         if ($('comp-place').dataset.here) { openMine(); return; }
         state.gpuApi = ''; state.query = $('comp-q').value = ''; if (state.cat === 'news') state.cat = 'similar';
@@ -2761,7 +3024,7 @@
     $('comp-api').addEventListener('click', () => { state.gpuApi = gpuApi() === 'metal' ? 'vulkan' : 'metal'; state.page = -1; renderCompare(); });
     $('comp-place').addEventListener('click', e => act(e.currentTarget.dataset.act));
     $('stage-go').addEventListener('click', () => { state.cat = 'similar'; state.query = $('comp-q').value = ''; state.page = -1; setView('compare'); });
-    $('modal-body').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); });
+    ['modal-body', 'lab-check'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); }));
     const saveOpts = () => { saveStore(KEYS.OPTS, { camera: state.optCamera, mic: state.optMic }); renderSwitches(); };
     $('sw-optical').addEventListener('click', () => { if (!state.running) { state.optCamera = !state.optCamera; saveOpts(); } });
     $('sw-mic').addEventListener('click', () => { if (!state.running) { state.optMic = !state.optMic; saveOpts(); } });
@@ -2785,7 +3048,7 @@
     });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) { if (state.running) perm.awake(true); renderFreshness(); autoUpdate(false); return; }
-      if (!perm.asking) { micLab.stop(false); camLab.stop(); }
+      if (!perm.asking) { micLab.stop(false); camLab.stop(); stage.close(); }
       if (state.running && !perm.asking) { triggerAbort(); toast('Prueba detenida al salir de la página: el resultado no sería fiable.'); }
     });
     let rt = 0;

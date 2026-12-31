@@ -106,6 +106,59 @@ test('ejecuta la prueba completa y coloca el móvil en la tabla', { ...opts, tim
   for (let i = 1; i < v.length; i++) assert.ok(v[i] <= v[i - 1] * 1.01, `orden: ${cells}`);
   assert.deepEqual(pg.errors, []);
 });
+test('revisión guiada: colores, zonas táctiles, altavoces y salida a medias', opts, async () => {
+  const pg = await open(false); await pg.goto(page); await pg.waitForTimeout(600);
+  await pg.click('[data-view=lab]');
+  const saved = () => pg.evaluate("JSON.parse(localStorage.ob9_check||'{}')");
+  // Píxeles: seis toques y respuesta
+  await pg.click('[data-check=pixels]'); await pg.waitForTimeout(400);
+  for (let i = 0; i < 6; i++) { assert.equal(await pg.isVisible('#check-stage'), true); await pg.mouse.click(200, 300); await pg.waitForTimeout(40); }
+  await pg.click('#ask-yes'); assert.equal((await saved()).pixels.ok, true);
+  // Zonas: se pinta entera y se cierra sola
+  await pg.click('[data-check=zones]'); await pg.waitForTimeout(500);
+  const { w, h } = await pg.evaluate('({w:innerWidth,h:innerHeight})');
+  await pg.mouse.move(4, 4); await pg.mouse.down();
+  for (let y = 4, dir = 1; y < h + 20; y += 24, dir = -dir) { const yy = Math.min(y, h - 3); for (let k = 0; k <= 16; k++) await pg.mouse.move(dir > 0 ? 3 + (w - 6) * k / 16 : w - 3 - (w - 6) * k / 16, yy); if (!await pg.isVisible('#check-stage')) break; }
+  await pg.mouse.up(); assert.equal(await pg.isVisible('#check-stage'), false); assert.equal((await saved()).zones.ok, true);
+  // Zonas a medias: pregunta y puede marcarse como problema
+  await pg.click('[data-check=zones]'); await pg.waitForTimeout(500); await pg.mouse.move(50, 50); await pg.mouse.down(); await pg.mouse.move(150, 50); await pg.mouse.up();
+  await pg.click('#check-end'); assert.match(await pg.innerText('#modal-sub'), /^Has pintado el \d %$/); await pg.click('#ask-no');
+  assert.equal((await saved()).zones.ok, false);
+  // Con poco pintado no vale decir que está bien
+  await pg.click('[data-check=zones]'); await pg.waitForTimeout(500); await pg.mouse.move(50, 50); await pg.mouse.down(); await pg.mouse.move(150, 50); await pg.mouse.up();
+  await pg.click('#check-end'); await pg.click('#ask-yes'); assert.equal((await saved()).zones.ok, false); assert.match(await pg.innerText('#lab-check'), /1 problema/);
+  await pg.click('[data-check=speakers]'); await pg.click('#ask-yes'); assert.equal((await saved()).speakers.ok, true);
+  // Cerrar a mitad de «Repetir todo» no encadena el resto ni cambia lo guardado
+  const before = JSON.stringify(await saved());
+  await pg.click('[data-act=checks]'); await pg.waitForTimeout(300); await pg.keyboard.press('Escape'); await pg.waitForTimeout(500);
+  assert.equal(await pg.isVisible('#check-stage'), false); assert.equal(await pg.isVisible('#modal-backdrop'), false); assert.equal(JSON.stringify(await saved()), before);
+  assert.equal(await pg.evaluate("document.querySelector('main').inert"), false);
+  await pg.click('[data-act=check-clear]'); assert.deepEqual(await saved(), {});
+  assert.deepEqual(pg.errors, []);
+});
+test('compara dos móviles y el botón Atrás cierra la ventana', opts, async () => {
+  const pg = await open(false); await pg.goto(page); await pg.waitForTimeout(600);
+  await pg.click('[data-view=compare]'); await pg.fill('#comp-q', 'Galaxy S24 Ultra'); await pg.click('[data-dev]');
+  await pg.click('#modal-body [data-with]'); await pg.fill('#pick-q', 'iPhone 16 Pro Max'); await pg.click('#pick-list button');
+  assert.equal(await pg.innerText('#modal-title'), 'Galaxy S24 Ultra y iPhone 16 Pro Max'); assert.match(await pg.innerText('#modal-body'), /iPhone 16 Pro Max debería rendir un \d+\s% más/);
+  assert.equal(await pg.locator('#modal-body', { hasText: 'No comparable entre iPhone y Android' }).count(), 1);
+  await pg.click('#modal-body [data-with]'); await pg.fill('#pick-q', 'Galaxy S24+'); await pg.click('#pick-list button >> nth=0');
+  await pg.goBack().catch(() => {}); await pg.waitForTimeout(200);
+  assert.equal(await pg.isVisible('#modal-backdrop'), false); assert.equal(await pg.isVisible('#view-compare'), true); assert.match(pg.url(), /index\.html$/);
+  assert.equal(await pg.evaluate('localStorage.ob7_mydevice||null'), null);
+  assert.deepEqual(pg.errors, []);
+});
+test('la evolución compara con la prueba anterior y avisa si va mucho más lento', opts, async () => {
+  const now = Date.now(), run = k => ({ cpuSingle: { raw: 2700 * k }, cpuMulti: { raw: 16000 * k }, gpu: { raw: 2500 * k }, ram: { raw: 18 * k }, storage: { raw: 200 * k }, ai: { raw: 2300 * k, kind: 'gpu' } });
+  const last = run(0.7); for (const r of Object.values(last)) r.metrics = { primary: 'x' };
+  const hist = [{ rev: 3, t: now, mode: 'quick', raws: run(0.7), d: null }, { rev: 3, t: now - 5e6, mode: 'quick', raws: run(1), d: null }, { rev: 3, t: now - 9e6, mode: 'quick', raws: { cpuSingle: { raw: 9000 } }, d: null }];
+  const pg = await open(false, `localStorage.ob7_last=${JSON.stringify(JSON.stringify({ rev: 3, t: now, mode: 'quick', results: last, device: null }))};localStorage.ob7_history=${JSON.stringify(JSON.stringify(hist))};`);
+  await pg.goto(page); await pg.waitForTimeout(600);
+  assert.match(await pg.innerText('#stage-sub'), /−3\d\s% que la prueba anterior/);
+  await pg.click('#stage-go'); await pg.click('#comp-place'); const t = await pg.innerText('#modal-body');
+  assert.match(t, /Tus últimas pruebas/); assert.match(t, /más lento que en tu mejor prueba/);
+  assert.deepEqual(pg.errors, []);
+});
 test('no hay restos de puntuaciones ajenas ni peticiones inesperadas', opts, async () => {
   const html = readFileSync(fileURLToPath(page), 'utf8');
   assert.doesNotMatch(html, /geekbench|antutu/i);
