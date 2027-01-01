@@ -9,7 +9,9 @@ const catalog = JSON.parse(read('data/catalog.json'));
 test('todos los chips del catálogo tienen nota de CPU y de gráfica', () => {
   for (const [name, chip] of Object.entries(catalog.chips)) {
     const r = ratingOf(chip);
-    assert.ok(r && r.sc > 100 && r.mc > r.sc && r.gpu > 20, name);
+    assert.ok(r && r.sc > 100 && r.mc > r.sc, name);
+    // Sin datos fiables de la gráfica se deja vacía y el móvil no sale en esa tabla
+    if (chip.gpu) assert.ok(r.gpu > 20, name); else assert.equal(r.gpu, null, name);
   }
 });
 test('todos los móviles apuntan a un chip del catálogo y no se repiten', () => {
@@ -38,8 +40,14 @@ test('un chip nuevo se entiende a partir de su ficha en TechAPI', () => {
   assert.equal(chipSpec({ name: 'Qualcomm Snapdragon 8 Elite Gen 7', cpu_config: { architecture: '2x Oryon Prime + 6x Oryon Performance', clocks_ghz: [5.4, 4.2] }, gpu_name: 'Adreno 860', gpu_clock_mhz: 1500 }).cpu, '2xORYON4P@5.4+6xORYON4M@4.2');
   assert.equal(chipSpec({ name: 'Apple A21 Pro', cpu_config: { performance: 2, efficiency: 4, architecture: 'Apple custom', clocks_ghz: [5.1, 2.8] }, gpu_name: 'Apple GPU (7-core)', gpu_cores: 7, gpu_clock_mhz: 1700 }).gpu, 'Apple 7@1.7');
 });
+test('los Kirin de Huawei se entienden y quedan en orden', () => {
+  assert.deepEqual(chipSpec({ name: 'HiSilicon Kirin 9050 Pro', cpu_config: { architecture: '1x Taishan Big + 2x Taishan Mid + 4x Taishan Mid + 2x Taishan Little', clocks_ghz: [3.1, 2.7, 2.2, 1.7] }, gpu_name: 'HiSilicon Maleoon 955', gpu_clock_mhz: 1050 }),
+    { cpu: '1xTS-BIG@3.1+2xTS-MID@2.7+4xTS-MID@2.2+2xTS-LITTLE@1.7', gpu: 'Maleoon 955@1.05' });
+  const r = ['Kirin 9020', 'Kirin 9030', 'Kirin 9030 Pro', 'Kirin 9035', 'Kirin 9050 Pro'].map(n => ratingOf(catalog.chips[n]));
+  for (let i = 1; i < r.length; i++) assert.ok(r[i].mc > r[i - 1].mc && r[i].sc >= r[i - 1].sc, String(i));
+});
 test('una ficha que no se entiende no produce nota', () => {
-  for (const d of [{}, { name: 'X', cpu_config: null }, { name: 'Kirin 9030', cpu_config: { architecture: '1x Taishan Big + 3x Taishan Mid + 4x Taishan Little', clocks_ghz: [2.7, 2.3, 1.7] } }, { name: 'T606', cpu_config: { architecture: '(2+6)', clocks_ghz: [1.6] } }]) assert.equal(chipSpec(d), null);
+  for (const d of [{}, { name: 'X', cpu_config: null }, { name: 'Chip Raro', cpu_config: { architecture: '1x Nucleo Grande + 3x Nucleo Medio + 4x Nucleo Chico', clocks_ghz: [2.7, 2.3, 1.7] } }, { name: 'T606', cpu_config: { architecture: '(2+6)', clocks_ghz: [1.6] } }]) assert.equal(chipSpec(d), null);
   assert.equal(ratingOf({ cpu: '8xZ99@3' }), null);
 });
 test('la gráfica se reconoce tal como la nombra el navegador', () => {

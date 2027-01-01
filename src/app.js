@@ -38,7 +38,7 @@
   const SEED = JSON.parse(document.getElementById('seed').textContent);
 
   // Versión de los núcleos de medida: los resultados de otra versión no son comparables y se descartan.
-  const REV = 3, VERSION = '1.4';
+  const REV = 3, VERSION = '1.5';
   // flag = valor bruto que equivale a 1000 puntos (gama alta actual). La CPU usa la mediana del Top 10 del catálogo.
   const PERF = { entry: 0.22, mid: 0.38, high: 0.62, flagship: 1, desktop: 1.3 };
   const HWIO = { entry: 0.5, mid: 0.7, high: 0.9, flagship: 1, desktop: 1.1 };
@@ -2127,7 +2127,7 @@
         ${bar(a, '#a1a1aa', d.n)}${b ? bar(b, me.official ? '#64748b' : '#0071e3', me.n) : ''}${own ? bar(own, '#0071e3', 'Tu medida') : ''}</div>`;
     }).join('');
     const chip = catalog.chips[d.c];
-    const why = d.est ? 'Aún no hay una ficha completa de su chip. Se volverá a mirar en cada actualización.' : `Nota esperada, calculada con la ficha de su chip: ${chip.cpu.split('+').map(x => x.replace(/^(\d+)x.*@/, '$1 × ') + ' GHz').join(', ')}${d.g || chip.gpu ? ` y gráfica ${(d.g || chip.gpu).replace(/@.*/, '')}` : ''}. El modelo real puede variar según refrigeración y memoria.`;
+    const why = d.est ? 'Aún no hay una ficha completa de su chip. Se volverá a mirar en cada actualización.' : `Nota esperada, calculada con la ficha de su chip: ${chip.cpu.split('+').map(x => x.replace(/^(\d+)x.*@/, '$1 × ') + ' GHz').join(', ')}${d.g || chip.gpu ? ` y gráfica ${(d.g || chip.gpu).replace(/@.*/, '')}` : ''}. ${d.gpu ? '' : 'Aún no hay datos fiables de su gráfica, así que no sale en la tabla de GPU. '}El modelo real puede variar según refrigeración y memoria.`;
     if (mates.length) {
       openModal(d.c, `${mates.length} móviles con la misma nota esperada`, `
         ${rows}
@@ -2398,7 +2398,7 @@
   const BRANDS = { samsung: 'Samsung', apple: 'Apple', google: 'Google', xiaomi: 'Xiaomi', redmi: 'Xiaomi', poco: 'Xiaomi', oneplus: 'OnePlus', oppo: 'Oppo', vivo: 'vivo', iqoo: 'vivo', honor: 'Honor', huawei: 'Huawei', realme: 'Realme', motorola: 'Motorola', nothing: 'Nothing', cmf: 'Nothing', sony: 'Sony', asus: 'Asus', zte: 'ZTE', nubia: 'ZTE', infinix: 'Infinix', tecno: 'Tecno', hmd: 'HMD', fairphone: 'Fairphone', lenovo: 'Lenovo', meizu: 'Meizu', sharp: 'Sharp' };
   const sync = { busy: false, msg: '' };
 
-  const chipKey = s => String(s).toLowerCase().replace(/-/g, ' ').replace(/qualcomm|mediatek|samsung|google|apple|hisilicon|\bsm\d+\w*\b|bionic|\b[45]g\b/g, '').replace(/plus/g, '+').replace(/[^a-z0-9+]/g, '');
+  const chipKey = s => String(s).toLowerCase().replace(/-/g, ' ').replace(/qualcomm|mediatek|samsung|google|apple|hisilicon|\bsm\d+\w*\b|\bhi\d+\w*\b|\bv\d{3}\b|bionic|\b[45]g\b/g, '').replace(/plus/g, '+').replace(/[^a-z0-9+]/g, '');
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const chipName = s => String(s || '').replace(/\s*@.*$/, '').replace(/^(Qualcomm|MediaTek|Samsung|Apple|Google|HiSilicon)\s+/i, '').replace(/\bSM\d+\w*\s+/i, '').trim();
   function prettyName(n, b) {

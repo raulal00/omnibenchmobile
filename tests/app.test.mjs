@@ -45,14 +45,14 @@ async function open(online, init = '', first = false) {
 
 test('sin conexión: abre, muestra el catálogo y no falla', opts, async () => {
   const pg = await open(false); await pg.goto(page); await pg.waitForTimeout(1500);
-  assert.match(await pg.innerText('#sync-label'), /181 móviles/);
+  assert.match(await pg.innerText('#sync-label'), /250 móviles/);
   await pg.click('[data-view=compare]'); assert.ok(await pg.locator('[data-dev]').count() >= 4);
   assert.deepEqual(pg.errors, []);
 });
 test('añade móviles nuevos, calcula su nota y descarta rumores', opts, async () => {
   const pg = await open(true); await pg.goto(page);
   await pg.waitForFunction("(localStorage.ob7_sync||'').includes('ok')"); await pg.waitForTimeout(300);
-  assert.match(await pg.innerText('#sync-label'), /184 móviles/);
+  assert.match(await pg.innerText('#sync-label'), /253 móviles/);
   assert.equal(await pg.innerText('#hw-name'), 'Galaxy S99 Ultra');
   const c = JSON.parse(await pg.evaluate('localStorage.ob7_refdb'));
   await pg.click('[data-view=compare]'); await pg.click('[data-cat=news]'); assert.match(await pg.innerText('#leaderboard'), /Vivo Raro\s+Nuevo|vivo Raro\s+Nuevo/i);
@@ -66,7 +66,7 @@ test('añade móviles nuevos, calcula su nota y descarta rumores', opts, async (
   // La copia descargada se abre sin red y conserva el móvil nuevo
   const copy = join(mkdtempSync(join(tmpdir(), 'omnibench-')), 'copia.html'); await dl.saveAs(copy); await pg.context().close();
   const off = await open(false); await off.goto(pathToFileURL(copy).href); await off.waitForTimeout(1200);
-  assert.match(await off.innerText('#sync-label'), /184 móviles/); assert.equal(await off.innerText('#hw-name'), 'Galaxy S99 Ultra');
+  assert.match(await off.innerText('#sync-label'), /253 móviles/); assert.equal(await off.innerText('#hw-name'), 'Galaxy S99 Ultra');
   assert.deepEqual(off.errors, []); await off.context().close();
   assert.deepEqual(pg.errors, []);
 });
@@ -76,7 +76,7 @@ test('una versión nueva de la página manda sobre el catálogo guardado', opts,
       ...Array.from({ length: 25 }, (_, i) => ({ id: `r${i}`, n: `Relleno ${i}`, b: 'Honor', c: 'Chip Mío', y: 2024 }))] };
   const pg = await open(false, `localStorage.ob7_refdb=${JSON.stringify(JSON.stringify(old))};localStorage.ob7_mydevice='"pocof7ultra-t"';`);
   await pg.goto(page); await pg.waitForTimeout(800);
-  assert.match(await pg.innerText('#sync-label'), /207 móviles/); assert.equal(await pg.innerText('#hw-name'), 'Poco F7 Ultra');
+  assert.match(await pg.innerText('#sync-label'), /276 móviles/); assert.equal(await pg.innerText('#hw-name'), 'Poco F7 Ultra');
   await pg.click('[data-view=compare]'); await pg.fill('#comp-q', 'F7 Ultra');
   assert.equal(await pg.locator('[data-dev]').count(), 1); assert.match(await pg.innerText('[data-dev]'), /\s6\d\d$/);
   assert.deepEqual(pg.errors, []);
@@ -86,7 +86,7 @@ test('agrupa los móviles que comparten chip y muestra la lista al tocar', opts,
   await pg.click('[data-view=compare]'); await pg.click('[data-cat=multi]');
   const chips = await pg.locator('[data-dev]').evaluateAll(l => l.map(b => b.querySelector('.block.text-\\[11px\\]').textContent.split(' · ')[0]));
   assert.equal(new Set(chips).size, chips.length, chips.join());
-  await pg.locator('[data-dev^="chip:Snapdragon 8 Elite Gen 5"]').click();
+  await pg.locator('[data-dev^="chip:Snapdragon 8 Elite Gen 5|"]').click();
   assert.match(await pg.innerText('#modal-sub'), /^\d+ móviles/);
   await pg.locator('#modal-body [data-dev]', { hasText: 'Galaxy S26 Ultra' }).click();
   assert.equal(await pg.innerText('#modal-title'), 'Galaxy S26 Ultra');
