@@ -25,6 +25,7 @@ Desde la ficha de cualquier móvil se puede comparar con otro. Al repetir la pru
 
 ## Cómo leer las notas
 
+- **Al terminar, la app lo dice en una frase:** a cuántos móviles deja atrás el tuyo y para qué da.
 - **1000 puntos es la gama alta actual.** La referencia es la mediana de los cinco chips más rápidos del catálogo, así que sube cuando salen chips nuevos.
 - **Tu móvil se mide de verdad.** Aparece en las tablas con la etiqueta «Medido».
 - **Los demás móviles llevan una nota esperada.** Se calcula con la ficha de su chip: núcleos, frecuencias y gráfica. No se han probado uno a uno. Los que llevan el mismo chip comparten puesto y ocupan una sola fila: tócala para ver la lista.
