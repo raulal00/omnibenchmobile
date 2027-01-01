@@ -11,6 +11,7 @@ const CORES = {
   ORYON4P: 610, ORYON4M: 520, ORYON3P: 575, ORYON3M: 470, ORYON2P: 445, ORYON2M: 370,
   'C2-ULTRA': 610, 'C2-PREMIUM': 560, 'C2-PRO': 420, 'C1-ULTRA': 530, 'C1-PREMIUM': 500, 'C1-PRO': 390, 'C1-NANO': 170,
   X925: 480, X4: 440, X3: 430, X2: 405, X1: 400, A730: 400, A725: 385, A720: 365, A715: 325, A710: 315, A78: 330, A77: 300, A76: 270, A75: 220, A73: 190,
+  'TS-BIG': 370, 'TS-MID': 400, 'TS-LITTLE': 150, // Kirin: los núcleos medios ganan por llevar dos hilos
   A530: 160, A520: 150, A510: 135, A55: 110, A53: 90
 };
 const GPUS = [
@@ -19,6 +20,7 @@ const GPUS = [
   [/adreno.*\b730/, 2048, 0.72], [/adreno.*\b725/, 2048, 0.85], [/adreno.*\b72\d/, 1024, 0.8], [/adreno.*\b71\d/, 512, 0.7], [/adreno.*\b6[4-9]\d/, 1024, 0.7], [/adreno.*\b61\d/, 256, 0.7],
   [/xclipse.*\b96\d/, 2048, 1.7], [/xclipse.*\b9[4-9]\d/, 1792, 1.2], [/xclipse.*\b9\d\d/, 768, 1.2], [/xclipse.*\b5[4-9]\d/, 512, 1], [/xclipse.*\b5\d\d/, 256, 1.4],
   [/\bg[1-4]\b|g720|g725|g925/, 256, 0.62, true], [/g[67]15|g625/, 256, 0.7, true], [/g[67]10/, 128, 1, true], [/g(57|68|7[678])/, 64, 1.1, true], [/g5[12]/, 48, 1, true],
+  [/maleoon 9[3-9]\d/, 3072, 0.52], [/maleoon/, 2048, 0.52],
   [/(?:dxt|cxtp?|bxm|bxt)-\d+-(\d+)/, 0, 0.9], [/apple/, 256, 1, true]
 ];
 const gpuRule = name => { const s = String(name || '').toLowerCase().replace(/\(tm\)|_/g, ' '); return GPUS.find(([re]) => re.test(s)) || null; };
@@ -50,13 +52,14 @@ function coreName(txt, chip, first) {
     const g = +(/GEN\s*(\d+)/i.exec(chip) || [0, 0])[1], v = g >= 6 ? 4 : g >= 5 ? 3 : 2;
     return `ORYON${v}${first ? 'P' : 'M'}`;
   }
+  if (/TAI ?SHAN/.test(s)) return /LITTLE/.test(s) ? 'TS-LITTLE' : first && !/MID/.test(s) ? 'TS-BIG' : 'TS-MID';
   const c = /\bC(\d)-(ULTRA|PREMIUM|PRO|NANO)/.exec(s);
   if (c) return CORES[`C${c[1]}-${c[2]}`] ? c[0] : CORES[`C2-${c[2]}`] ? `C2-${c[2]}` : `C1-${c[2]}`;
   const m = /\b([AX]\d{1,3})\b/.exec(s);
   return m && CORES[m[1]] ? m[1] : null;
 }
 function chipSpec(d) {
-  const name = String(d.name || d.slug || '').replace(/^(Qualcomm|MediaTek|Samsung|Apple|Google)\s+/i, ''), c = d.cpu_config || {};
+  const name = String(d.name || d.slug || '').replace(/^(Qualcomm|MediaTek|Samsung|Apple|Google|HiSilicon)\s+/i, ''), c = d.cpu_config || {};
   const arch = String(c.architecture || ''), hz = (c.clocks_ghz || []).map(Number).filter(f => f > 0.5 && f < 8);
   let groups = [...arch.matchAll(/(\d+)\s*x\s+([^+()]+)/gi)].map(m => ({ n: +m[1], t: m[2] }));
   if (!groups.length && c.performance > 0 && c.efficiency > 0 && /oryon|apple/i.test(arch)) groups = [{ n: c.performance, t: arch }, { n: c.efficiency, t: arch }];
@@ -68,7 +71,7 @@ function chipSpec(d) {
   const cpu = groups.map((g, i) => { const k = coreName(g.t, name, i === 0); return k && g.n > 0 && g.n < 13 ? `${g.n}x${k}@${i < hz.length ? hz[i] : +(hz[hz.length - 1] * 0.65).toFixed(2)}` : null; });
   if (cpu.includes(null)) return null;
   const total = groups.reduce((s, g) => s + g.n, 0); if (total < 4 || total > 12) return null;
-  let gpu = String(d.gpu_name || '').replace(/ARM |Immortalis|IMG |Imagination |Qualcomm /gi, m => (/immort/i.test(m) ? 'Mali' : '')).replace(/[^\w .-]/g, ' ').replace(/\s+/g, ' ').trim();
+  let gpu = String(d.gpu_name || '').replace(/ARM |Immortalis|IMG |Imagination |Qualcomm |HiSilicon /gi, m => (/immort/i.test(m) ? 'Mali' : '')).replace(/[^\w .-]/g, ' ').replace(/\s+/g, ' ').trim();
   const n = +(/(?:MC|MP)\s?(\d+)/i.exec(gpu) || [0, d.gpu_cores || 0])[1], f = +d.gpu_clock_mhz / 1000;
   if (/apple/i.test(gpu)) gpu = `Apple ${n}`; else if (/mali|\bG\d/i.test(gpu) && n) gpu = `${gpu.replace(/\s*(MC|MP)\s?\d+.*/i, '')} MC${n}`;
   gpu = f > 0.2 && f < 4 && gpuPower(`${gpu}@${f}`) ? `${gpu.slice(0, 30)}@${f}` : '';

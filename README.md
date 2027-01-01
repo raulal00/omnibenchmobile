@@ -28,7 +28,7 @@ Desde la ficha de cualquier móvil se puede comparar con otro. Al repetir la pru
 - **Al terminar, la app lo dice en una frase:** a cuántos móviles deja atrás el tuyo y para qué da.
 - **1000 puntos es la gama alta actual.** La referencia es la mediana de los cinco chips más rápidos del catálogo, así que sube cuando salen chips nuevos.
 - **Tu móvil se mide de verdad.** Aparece en las tablas con la etiqueta «Medido».
-- **Los demás móviles llevan una nota esperada.** Se calcula con la ficha de su chip: núcleos, frecuencias y gráfica. No se han probado uno a uno. Los que llevan el mismo chip comparten puesto y ocupan una sola fila: tócala para ver la lista.
+- **Los demás móviles llevan una nota esperada.** Se calcula con la ficha de su chip: núcleos, frecuencias y gráfica. No se han probado uno a uno. Los que llevan el mismo chip comparten puesto y ocupan una sola fila: tócala para ver la lista. Las notas de los chips Kirin de Huawei son más aproximadas porque se publica poco sobre ellos, y un chip sin datos fiables de su gráfica sale «sin nota» en la tabla de GPU.
 - **Android e iPhone tienen tablas separadas de gráficos y de IA**, porque usan motores gráficos distintos.
 
 El modelo de cálculo está en [`src/model.js`](src/model.js). Sus coeficientes se ajustaron comparándolo con resultados públicos de móviles conocidos. El repositorio no incluye ninguno de esos resultados. Es una orientación, no una medida de laboratorio.
