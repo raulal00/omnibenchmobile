@@ -80,10 +80,7 @@
             <span id="hw-meta" class="block text-[11px] font-mono text-zinc-600 dark:text-zinc-400 truncate mt-0.5">—</span>
           </span>
           <span class="flex items-center gap-1.5 shrink-0">
-            <span id="hw-core-pill" class="hidden sm:inline-block px-2 py-0.5 rounded-md text-[11px] font-mono text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-surface-850">Core —</span>
-            <span id="hw-tier-pill" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-100 dark:bg-surface-800 text-zinc-700 dark:text-zinc-200 border border-black/[0.05] dark:border-white/[0.06]">
-              Auto
-            </span>
+            <span id="hw-tier-pill" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-100 dark:bg-surface-800 text-zinc-700 dark:text-zinc-200 border border-black/[0.05] dark:border-white/[0.06]">Cambiar</span>
           </span>
         </button>
 
@@ -122,10 +119,8 @@
                   <div id="stage-icon" class="text-zinc-400 mb-1">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                   </div>
-                  <div id="stage-title" class="text-[12px] font-semibold text-zinc-100 leading-tight">12 pruebas de hardware</div>
-                  <div id="stage-sub" class="text-[11px] text-zinc-400 mt-0.5 leading-snug line-clamp-2">
-                    Procesador, memoria, gráficos, IA, pantalla, red y sensores.
-                  </div>
+                  <div id="stage-title" class="text-[12px] font-semibold text-zinc-100 leading-tight">¿Cómo de rápido es tu móvil?</div>
+                  <div id="stage-sub" class="text-[11px] text-zinc-400 mt-0.5 leading-snug line-clamp-2">Pulsa Empezar y lo sabrás en menos de un minuto.</div>
                   <button id="stage-go" type="button" class="hidden mt-2 px-3 py-1.5 rounded-lg bg-white text-zinc-950 text-[12px] font-semibold">Ver mi puesto</button>
                 </div>
                 <div class="absolute top-1.5 left-2 right-2 z-20 flex items-center justify-between gap-1 pointer-events-none">
@@ -154,7 +149,7 @@
           <!-- Progreso lineal fino -->
           <div class="shrink-0 space-y-1">
             <div class="flex items-center justify-between text-[11px]">
-              <span id="prog-label" class="text-zinc-600 dark:text-zinc-400 truncate">Selecciona modo y pulsa Ejecutar</span>
+              <span id="prog-label" class="text-zinc-600 dark:text-zinc-400 truncate">Elige cuánto dura y pulsa Empezar</span>
               <span id="prog-pct" class="font-mono text-zinc-600 dark:text-zinc-300 tnum ml-2 shrink-0">0%</span>
             </div>
             <div class="w-full h-1 rounded-full bg-zinc-200/80 dark:bg-zinc-800 overflow-hidden">
@@ -202,7 +197,7 @@
               <button id="sw-mic" type="button" role="switch" aria-checked="false" aria-label="Medir el micrófono"
                 class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-surface-850 transition">
                 <span class="ui-switch"><span class="ui-switch-knob"></span></span>
-                <span class="text-[12px] font-medium text-zinc-600 dark:text-zinc-300">Mic</span>
+                <span class="text-[12px] font-medium text-zinc-600 dark:text-zinc-300">Micro</span>
               </button>
             </div>
 
@@ -225,7 +220,7 @@
               <button id="btn-start" type="button"
                 class="px-4 sm:px-5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white active:scale-[0.98] transition flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-                <span id="btn-start-txt">Ejecutar</span>
+                <span id="btn-start-txt">Empezar</span>
               </button>
               <button id="btn-stop" type="button"
                 class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-500/[0.12] text-red-600 dark:text-red-400 border border-red-500/30 hover:bg-red-500/20 active:scale-[0.98] transition flex items-center gap-1.5">
@@ -250,15 +245,7 @@
             </div>
           </div>
 
-          <select id="tier-select" aria-label="Perfil de referencia"
-            class="px-2 py-1 rounded-lg text-[11px] font-medium bg-zinc-100 dark:bg-surface-850 border border-black/[0.06] dark:border-white/[0.08] text-zinc-700 dark:text-zinc-200 focus:outline-none shrink-0">
-            <option value="auto">Ref: Auto</option>
-            <option value="entry">Ref: Entrada</option>
-            <option value="mid">Ref: Media</option>
-            <option value="high">Ref: Alta</option>
-            <option value="flagship">Ref: Tope de gama</option>
-            <option value="desktop">Ref: Pro / PC</option>
-          </select>
+          <button id="pieces-go" type="button" class="hidden px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shrink-0">Empezar</button>
         </div>
 
         <!-- Conmutador de página 6+6 solo en móvil -->
@@ -398,14 +385,14 @@
         <!-- Filtros de categoría -->
         <div class="flex items-center justify-between gap-1.5 shrink-0">
           <div class="cats flex items-center gap-1 min-w-0">
-            <button type="button" data-cat="similar" class="cat-tab shrink-0 px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition">Similares</button>
-            <button type="button" data-cat="news" class="cat-tab shrink-0 px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition">Nuevos</button>
-            <button type="button" data-cat="cpu" class="cat-tab shrink-0 px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition">1 núcleo</button>
-            <button type="button" data-cat="multi" class="cat-tab shrink-0 px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition">Multi</button>
-            <button type="button" data-cat="gpu" class="cat-tab shrink-0 px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition">GPU</button>
-            <button type="button" data-cat="ai" class="cat-tab shrink-0 px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition">IA</button>
+            <button type="button" data-cat="similar" class="cat-tab shrink-0 px-2 py-1.5 rounded-lg text-[12px] font-medium transition">Similares</button>
+            <button type="button" data-cat="news" class="cat-tab shrink-0 px-2 py-1.5 rounded-lg text-[12px] font-medium transition">Nuevos</button>
+            <button type="button" data-cat="cpu" class="cat-tab shrink-0 px-2 py-1.5 rounded-lg text-[12px] font-medium transition">1 núcleo</button>
+            <button type="button" data-cat="multi" class="cat-tab shrink-0 px-2 py-1.5 rounded-lg text-[12px] font-medium transition">Multi</button>
+            <button type="button" data-cat="gpu" class="cat-tab shrink-0 px-2 py-1.5 rounded-lg text-[12px] font-medium transition">GPU</button>
+            <button type="button" data-cat="ai" class="cat-tab shrink-0 px-2 py-1.5 rounded-lg text-[12px] font-medium transition">IA</button>
           </div>
-          <span id="comp-count" class="text-[11px] font-mono text-zinc-600 shrink-0 dark:text-zinc-400"></span>
+          <span id="comp-count" class="hidden text-[11px] font-mono text-zinc-600 shrink-0 dark:text-zinc-400"></span>
         </div>
 
         <input id="comp-q" type="search" placeholder="Buscar móvil, marca o chip" aria-label="Buscar en el catálogo" autocomplete="off"

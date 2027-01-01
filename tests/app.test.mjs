@@ -30,7 +30,7 @@ function techApi(url) {
   if (p && p.startsWith('smartphones/')) { const d = PHONES.find(x => x.slug === p.split('/')[1]); return { ...d, soc: { slug: d.soc, name: SOCS[d.soc].name } }; }
   return SOCS[p ? p.split('/')[1] : url.split('/').pop().replace('.json', '')];
 }
-async function open(online, init = '') {
+async function open(online, init = '', first = false) {
   const cx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true, userAgent: 'Mozilla/5.0 (Linux; Android 16; SM-S999B) AppleWebKit/537.36 Chrome/146 Mobile Safari/537.36' });
   const pg = await cx.newPage(); pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
   await pg.route('**/*', r => {
@@ -39,7 +39,7 @@ async function open(online, init = '') {
     const b = online && /TechAPI/.test(u) ? techApi(u) : null;
     return b ? r.fulfill({ json: b, headers: { 'access-control-allow-origin': '*' } }) : r.abort();
   });
-  await pg.addInitScript(`localStorage.ob8_perm='1';${init}`);
+  await pg.addInitScript(`${first ? '' : "localStorage.ob8_perm='1';"}${init}`);
   return pg;
 }
 
@@ -78,7 +78,7 @@ test('una versión nueva de la página manda sobre el catálogo guardado', opts,
   await pg.goto(page); await pg.waitForTimeout(800);
   assert.match(await pg.innerText('#sync-label'), /207 móviles/); assert.equal(await pg.innerText('#hw-name'), 'Poco F7 Ultra');
   await pg.click('[data-view=compare]'); await pg.fill('#comp-q', 'F7 Ultra');
-  assert.equal(await pg.locator('[data-dev]').count(), 1); assert.match(await pg.innerText('[data-dev]'), /6\d\d · 6\d\d|6\d\d · 7\d\d/);
+  assert.equal(await pg.locator('[data-dev]').count(), 1); assert.match(await pg.innerText('[data-dev]'), /\s6\d\d$/);
   assert.deepEqual(pg.errors, []);
 });
 test('agrupa los móviles que comparten chip y muestra la lista al tocar', opts, async () => {
@@ -94,16 +94,26 @@ test('agrupa los móviles que comparten chip y muestra la lista al tocar', opts,
   assert.match(await pg.innerText('#leaderboard'), /Galaxy S26 Ultra\s+Tu modelo/);
   assert.deepEqual(pg.errors, []);
 });
+test('primera visita: un toque empieza la prueba y la bienvenida no vuelve a salir', { ...opts, timeout: 60000 }, async () => {
+  const pg = await open(false, '', true); await pg.goto(page);
+  await pg.waitForSelector('#hi-lite'); assert.equal(await pg.locator('#modal-body button').count(), 2);
+  await pg.click('#hi-lite'); await pg.waitForTimeout(300);
+  assert.equal(await pg.isVisible('#btn-stop'), true); assert.equal(await pg.isVisible('#modal-backdrop'), false);
+  assert.equal(await pg.getAttribute('#sw-optical', 'aria-checked'), 'false'); assert.equal(await pg.getAttribute('#sw-mic', 'aria-checked'), 'false');
+  await pg.click('#btn-stop'); await pg.waitForTimeout(600); await pg.reload(); await pg.waitForTimeout(1200);
+  assert.equal(await pg.isVisible('#modal-backdrop'), false); assert.deepEqual(pg.errors, []);
+});
 test('ejecuta la prueba completa y coloca el móvil en la tabla', { ...opts, timeout: 120000 }, async () => {
   const pg = await open(false); await pg.goto(page); await pg.waitForTimeout(800);
   await pg.click('#btn-start');
   await pg.waitForFunction("document.querySelector('#stage-go') && !document.querySelector('#stage-go').classList.contains('hidden')", null, { timeout: 100000 });
   assert.ok(+(await pg.innerText('#score-val')).replace(/\D/g, '') > 0);
   assert.equal(await pg.evaluate("document.querySelector('#wave-canvas').parentElement.classList.contains('hidden')"), false);
+  assert.match(await pg.innerText('#stage-title'), /^(Más rápido que \d+ de \d+ móviles|El más (rápido|lento) de la lista)$/);
   await pg.click('#stage-go'); assert.equal(await pg.locator('[aria-current=true][data-dev]').count(), 1);
   const cells = await pg.locator('[data-dev] > span:last-child').allInnerTexts();
-  const v = cells.map(t => t.split('·').map(x => +x.replace(/\D/g, ''))).map(([a, b]) => a * b);
-  for (let i = 1; i < v.length; i++) assert.ok(v[i] <= v[i - 1] * 1.01, `orden: ${cells}`);
+  const v = cells.map(t => +t.replace(/\D/g, '')); assert.ok(cells.every(t => /^[\d.]+$/.test(t)), cells.join());
+  for (let i = 1; i < v.length; i++) assert.ok(v[i] <= v[i - 1], `orden: ${cells}`);
   assert.deepEqual(pg.errors, []);
 });
 test('revisión guiada: colores, zonas táctiles, altavoces y salida a medias', opts, async () => {

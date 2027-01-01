@@ -29,7 +29,6 @@
     THEME: 'ob7_theme',
     HISTORY: 'ob7_history',
     REF_DB: 'ob7_refdb',
-    TIER: 'ob7_tier',
     OPTS: 'ob8_opts',
     STRESS_CFG: 'ob7_stress_cfg',
     CHECK: 'ob9_check'
@@ -39,23 +38,23 @@
   const SEED = JSON.parse(document.getElementById('seed').textContent);
 
   // Versión de los núcleos de medida: los resultados de otra versión no son comparables y se descartan.
-  const REV = 3, VERSION = '1.3';
+  const REV = 3, VERSION = '1.4';
   // flag = valor bruto que equivale a 1000 puntos (gama alta actual). La CPU usa la mediana del Top 10 del catálogo.
   const PERF = { entry: 0.22, mid: 0.38, high: 0.62, flagship: 1, desktop: 1.3 };
   const HWIO = { entry: 0.5, mid: 0.7, high: 0.9, flagship: 1, desktop: 1.1 };
   const TESTS = [
-    { id: 'cpuSingle', name: 'CPU · Un núcleo',    short: 'CPU 1N',  icon: 'cpuSingle', group: 'core', w: 22, unit: 'Mops/s',  dec: 0, tiers: PERF, desc: 'Enteros, coma flotante, saltos y ordenación en un solo hilo, una vez que el procesador ha alcanzado su frecuencia máxima.' },
-    { id: 'cpuMulti',  name: 'CPU · Multinúcleo',  short: 'CPU MN',  icon: 'cpuMulti',  group: 'core', w: 22, unit: 'Mops/s',  dec: 0, tiers: PERF, desc: 'La misma carga en todos los núcleos a la vez mediante Web Workers.' },
-    { id: 'gpu',       name: 'Gráficos 3D',        short: 'GPU',     icon: 'gpu',       group: 'core', w: 26, unit: 'GFLOPS',  dec: 0, tiers: PERF, desc: 'Potencia de cálculo real de los shaders a carga continua. No la limita el refresco de la pantalla.' },
-    { id: 'ram',       name: 'Memoria RAM',        short: 'RAM',     icon: 'ram',       group: 'core', w: 8, unit: 'GB/s',    dec: 1, flag: 20,  tiers: PERF, desc: 'Ancho de banda sostenido con bloques que no caben en la caché.' },
-    { id: 'storage',   name: 'Almacenamiento',     short: 'Disco',   icon: 'storage',   group: 'core', w: 5,  unit: 'MB/s',    dec: 0, flag: 260, tiers: PERF, desc: 'Escritura y lectura real en la base de datos del navegador. Es menor que la velocidad UFS/NVMe nativa.' },
-    { id: 'ai',        name: 'Inteligencia artificial', short: 'IA', icon: 'ai',       group: 'core', w: 9,  unit: 'GFLOPS',  dec: 0, tiers: PERF, desc: 'Ejecuta en la GPU una red neuronal convolucional a media precisión, igual que las apps de foto y visión. También mide la CPU.' },
-    { id: 'display',   name: 'Pantalla',           short: 'Pantalla',icon: 'display',   group: 'io',   w: 4,  unit: 'Hz',      dec: 0, flag: 120, tiers: { entry: 0.5, mid: 0.75, high: 1, flagship: 1, desktop: 1.2 }, desc: 'Refresco real medido fotograma a fotograma, resolución, gama de color y HDR.' },
-    { id: 'network',   name: 'Red',                short: 'Red',     icon: 'network',   group: 'io',   w: 0,  unit: 'Mbps',    dec: 0, flag: 200, tiers: { entry: 0.12, mid: 0.3, high: 0.6, flagship: 1, desktop: 1.2 }, desc: 'Latencia y descarga. Es tu conexión de ahora mismo, así que no cuenta para el índice.' },
-    { id: 'camera',    name: 'Cámara',             short: 'Cámara',  icon: 'camera',    group: 'io',   w: 1,  unit: 'MP vídeo',dec: 1, flag: 8.3, tiers: HWIO, desc: 'Abre la cámara a máxima resolución y mide FPS reales, lentes, zoom, flash y tiempo de arranque.' },
-    { id: 'mic',       name: 'Altavoz y micro',    short: 'Mic',     icon: 'mic',       group: 'io',   w: 1,  unit: 'dB',      dec: 0, flag: 50,  tiers: HWIO, desc: 'Emite cuatro pitidos breves y mide cuánto destacan sobre el ruido de fondo. Necesita volumen de medios.' },
-    { id: 'touch',     name: 'Táctil',             short: 'Táctil',  icon: 'touch',     group: 'io',   w: 1,  unit: 'Hz',      dec: 0, flag: 120, tiers: HWIO, desc: 'Muestras por segundo de la pantalla táctil y dedos que reconoce a la vez.' },
-    { id: 'sensors',   name: 'Audio y sensores',   short: 'Audio',   icon: 'sensors',   group: 'io',   w: 1,  unit: '× RT',    dec: 0, flag: 400, tiers: PERF, desc: 'Procesado de audio frente al tiempo real, batería, vibración y sensores de movimiento.' }
+    { id: 'cpuSingle', name: 'CPU · Un núcleo',    short: 'CPU',  icon: 'cpuSingle', group: 'core', w: 22, unit: 'Mops/s',  dec: 0, tiers: PERF, desc: 'Lo rápido que va una sola tarea: abrir una app, cargar una web, responder al toque.' },
+    { id: 'cpuMulti',  name: 'CPU · Multinúcleo',  short: 'CPU multi',  icon: 'cpuMulti',  group: 'core', w: 22, unit: 'Mops/s',  dec: 0, tiers: PERF, desc: 'Todos los núcleos trabajando a la vez: exportar vídeo, editar fotos, varias apps.' },
+    { id: 'gpu',       name: 'Gráficos 3D',        short: 'Gráficos',     icon: 'gpu',       group: 'core', w: 26, unit: 'GFLOPS',  dec: 0, tiers: PERF, desc: 'La fuerza de la gráfica, la que usan los juegos. No la limitan los Hz de la pantalla.' },
+    { id: 'ram',       name: 'Memoria RAM',        short: 'Memoria',     icon: 'ram',       group: 'core', w: 8, unit: 'GB/s',    dec: 1, flag: 20,  tiers: PERF, desc: 'Lo rápido que se mueven los datos por la memoria.' },
+    { id: 'storage',   name: 'Almacenamiento',     short: 'Disco',   icon: 'storage',   group: 'core', w: 5,  unit: 'MB/s',    dec: 0, flag: 260, tiers: PERF, desc: 'Lo rápido que guarda y lee datos desde el navegador. Una app instalada puede ir más rápido.' },
+    { id: 'ai',        name: 'Inteligencia artificial', short: 'IA', icon: 'ai',       group: 'core', w: 9,  unit: 'GFLOPS',  dec: 0, tiers: PERF, desc: 'Hace funcionar una red neuronal en la gráfica, como las apps de foto. El navegador no deja usar el chip de IA dedicado.' },
+    { id: 'display',   name: 'Pantalla',           short: 'Pantalla',icon: 'display',   group: 'io',   w: 4,  unit: 'Hz',      dec: 0, flag: 120, tiers: { entry: 0.5, mid: 0.75, high: 1, flagship: 1, desktop: 1.2 }, desc: 'Cuántas imágenes por segundo muestra de verdad, su resolución y su color.' },
+    { id: 'network',   name: 'Red',                short: 'Red',     icon: 'network',   group: 'io',   w: 0,  unit: 'Mbps',    dec: 0, flag: 200, tiers: { entry: 0.12, mid: 0.3, high: 0.6, flagship: 1, desktop: 1.2 }, desc: 'La velocidad de tu conexión ahora mismo. No cuenta para la nota.' },
+    { id: 'camera',    name: 'Cámara',             short: 'Cámara',  icon: 'camera',    group: 'io',   w: 1,  unit: 'MP vídeo',dec: 1, flag: 8.3, tiers: HWIO, desc: 'Resolución, fluidez, lentes y flash de la cámara.' },
+    { id: 'mic',       name: 'Altavoz y micro',    short: 'Sonido',     icon: 'mic',       group: 'io',   w: 1,  unit: 'dB',      dec: 0, flag: 50,  tiers: HWIO, desc: 'Suenan cuatro pitidos y se mira si el micrófono los oye bien. Sube el volumen.' },
+    { id: 'touch',     name: 'Táctil',             short: 'Táctil',  icon: 'touch',     group: 'io',   w: 1,  unit: 'Hz',      dec: 0, flag: 120, tiers: HWIO, desc: 'Lo a menudo que la pantalla lee tu dedo y cuántos dedos reconoce.' },
+    { id: 'sensors',   name: 'Audio y sensores',   short: 'Sensores',   icon: 'sensors',   group: 'io',   w: 1,  unit: '× RT',    dec: 0, flag: 400, tiers: PERF, desc: 'Sonido, batería, vibración y sensores de movimiento.' }
   ];
   const TEST = Object.fromEntries(TESTS.map(t => [t.id, t]));
   // Parte de la potencia teórica de la gráfica que una página web llega a usar: sombreadores y red neuronal.
@@ -63,6 +62,7 @@
 
 /*MODEL*/
 
+  const TIER_LONG = { entry: 'de entrada', mid: 'media', high: 'alta', flagship: 'más alta', desktop: 'de ordenador' };
   const TIER_NAMES = { entry: 'Entrada', mid: 'Media', high: 'Alta', flagship: 'Tope de gama', desktop: 'Pro / PC' };
 
   /* ---------- Utilidades ---------- */
@@ -198,15 +198,12 @@
   if (!savedStress.parts.cpu && !savedStress.parts.gpu && !savedStress.parts.ram && !savedStress.parts.ufs) {
     savedStress.parts.cpu = true;
   }
-  const rawTier = loadStore(KEYS.TIER, 'auto');
-  const tierOk = ['auto', 'entry', 'mid', 'high', 'flagship', 'desktop'].includes(rawTier) ? rawTier : 'auto';
 
   const state = {
     view: 'bench',
     mode: 'quick',
     running: false,
     aborted: false,
-    tier: tierOk,
     optCamera: savedOpts.camera !== false,
     optMic: savedOpts.mic !== false,
     hw: {},
@@ -293,7 +290,6 @@
     return m && m.cpu ? { ...m, official: false } : null;
   }
   function activeTier() {
-    if (state.tier !== 'auto') return state.tier;
     const me = myStanding();
     if (!me) return 'mid';
     const r = me.cpu / flags.cpu;
@@ -635,8 +631,7 @@
     $('hw-name').textContent = d ? d.n : hw.model || (hw.ios ? 'iPhone · toca para elegir modelo' : 'Toca para elegir tu modelo');
     const parts = [d ? d.c : hw.gpuName, hw.cores ? `${hw.cores} núcleos` : '', hw.ram ? `≥${hw.ram} GB` : '', hw.px].filter(Boolean);
     $('hw-meta').textContent = parts.join(' · ');
-    $('hw-tier-pill').textContent = (state.tier === 'auto' ? 'Auto · ' : '') + TIER_NAMES[activeTier()];
-    $('hw-core-pill').textContent = d ? `${fmt(pts('sc', d))} · ${fmt(pts('mc', d))}` : `${hw.os || ''}`;
+    $('hw-tier-pill').textContent = d ? 'Cambiar' : 'Elegir';
   }
 
   /* =====================================================================
@@ -1218,7 +1213,7 @@
     }
     const raw = Math.max(0, median(snr));
     if (raw >= 6) return { raw, metrics: { snr, sr: ctx.sampleRate, primary: `${fmt(raw)} dB`, secondary: `Altavoz y micro · ${sr}` } };
-    if (silent) return { raw: 0, na: ctx.state === 'running' ? 'El micrófono no da señal' : 'Audio en pausa: toca Ejecutar otra vez', metrics: { snr, primary: 'N/D', error: `audio ${ctx.state} ${ctx.currentTime.toFixed(2)}` } };
+    if (silent) return { raw: 0, na: ctx.state === 'running' ? 'El micrófono no da señal' : 'Audio en pausa: toca Empezar otra vez', metrics: { snr, primary: 'N/D', error: `audio ${ctx.state} ${ctx.currentTime.toFixed(2)}` } };
     return { raw: 1, noScore: true, na: 'Funciona, pero sube el volumen', metrics: { snr, primary: 'Activo', secondary: `Micro a ${sr}; no oye el altavoz` } };
   }
   async function testMic() {
@@ -1476,7 +1471,7 @@
     } catch (e) {
       if (e.message !== 'ABORTED') console.error(e);
       setProg(0, 'Prueba detenida: no se ha guardado nada');
-      setStage(true, 'sensors', 'Detenida', 'Pulsa Ejecutar para empezar de nuevo.');
+      setStage(true, 'sensors', 'Detenida', 'Pulsa Empezar para hacerla de nuevo.');
       $('hud-left').textContent = 'LISTO';
     } finally {
       if (state.media) { stopStream(state.media.cam); stopStream(state.media.mic); state.media = null; }
@@ -1485,15 +1480,20 @@
       renderAll();
     }
   }
-  function standingText() {
-    const m = measured(), p = m && placeOf('cpu', m.cpu);
-    if (!p) return 'Mira Piezas y Móviles para ver el detalle.';
-    const t = trend();
-    return `Puesto ${p.pos} de ${p.total} en CPU${t && Math.abs(t.diff) >= 3 ? ` · ${signed(t.diff)} que la prueba anterior` : ''}`;
+  // El resultado en palabras: cuántos móviles deja atrás y para qué da
+  const USES = [[850, 'Va sobrado para juegos y vídeo.'], [550, 'Va bien con juegos y apps pesadas.'], [330, 'Bien para el día a día y juegos sencillos.'], [0, 'Para lo básico: mensajes, web y vídeos.']];
+  function plainResult() {
+    const m = measured(), p = m && placeOf('cpu', m.cpu); if (!p) return null;
+    const behind = p.total - p.pos, t = trend();
+    return {
+      title: p.pos === 1 ? 'El más rápido de la lista' : behind ? `Más rápido que ${behind} de ${p.total - 1} móviles` : 'El más lento de la lista',
+      sub: t && Math.abs(t.diff) >= 5 ? `${signed(t.diff)} que la prueba anterior.` : USES.find(([n]) => (indexOf(state.lastRun.results) || 0) >= n)[1]
+    };
   }
   function showDone(title) {
-    setStage(true, 'cpuSingle', title, standingText());
-    $('stage-go').classList.toggle('hidden', !measured());
+    const r = plainResult();
+    setStage(true, 'cpuSingle', r ? r.title : title, r ? r.sub : 'Mira Piezas para ver el detalle.');
+    $('stage-go').classList.toggle('hidden', !r);
     $('hud-left').textContent = $('hud-right').textContent = '';
   }
   function startRun() {
@@ -1881,13 +1881,13 @@
     if (!idx) { $('score-val').textContent = '—'; $('score-badge').textContent = 'Listo'; $('score-subline').textContent = '1000 = gama alta'; setArc(0, '#0071e3'); return; }
     $('score-val').textContent = fmt(idx);
     $('score-badge').textContent = idx >= 850 ? 'Gama alta' : idx >= 550 ? 'Media-alta' : idx >= 330 ? 'Gama media' : 'Entrada';
-    $('score-subline').textContent = `Chip\u00a0${fmt(indexOf(res, 'core'))} · Resto\u00a0${fmt(indexOf(res, 'io'))}`;
+    $('score-subline').textContent = '1000 = gama alta';
     setArc(Math.min(100, idx / 10), '#0071e3');
   }
 
   // Si conozco tu modelo, la CPU se juzga contra lo que debería dar su chip, no contra una gama genérica
   function ownRef(id) {
-    const d = state.tier === 'auto' ? myDevice() : null, k = { cpuSingle: 'sc', cpuMulti: 'mc' }[id];
+    const d = myDevice(), k = { cpuSingle: 'sc', cpuMulti: 'mc' }[id];
     return d && !d.est && k ? { points: pts(k, d), name: d.n } : null;
   }
   function ratioOf(t, results) {
@@ -1898,9 +1898,9 @@
   }
   function verdictOf(q) {
     if (q === null) return { txt: 'Sin medir', cls: 'text-zinc-600 dark:text-zinc-400', bar: '#a1a1aa' };
-    if (q >= 1.25) return { txt: 'Por encima', cls: 'text-sky-700 dark:text-sky-400', bar: '#0ea5e9' };
-    if (q >= 0.8) return { txt: 'En rango', cls: 'text-emerald-700 dark:text-emerald-400', bar: '#10b981' };
-    if (q >= 0.55) return { txt: 'Algo bajo', cls: 'text-amber-800 dark:text-amber-400', bar: '#f59e0b' };
+    if (q >= 1.25) return { txt: 'Muy bien', cls: 'text-sky-700 dark:text-sky-400', bar: '#0ea5e9' };
+    if (q >= 0.8) return { txt: 'Bien', cls: 'text-emerald-700 dark:text-emerald-400', bar: '#10b981' };
+    if (q >= 0.55) return { txt: 'Algo justo', cls: 'text-amber-800 dark:text-amber-400', bar: '#f59e0b' };
     return { txt: 'Bajo', cls: 'text-red-600 dark:text-red-400', bar: '#ef4444' };
   }
   function renderPieces() {
@@ -1910,7 +1910,7 @@
       const r = results[t.id], q = ratioOf(t, results), v = verdictOf(q);
       return `<button type="button" data-piece="${t.id}" class="panel-card rounded-xl p-2.5 text-left flex flex-col justify-between min-h-0 overflow-hidden">
         <span class="flex items-center justify-between gap-1 text-zinc-600 dark:text-zinc-400"><span class="flex items-center gap-1.5 min-w-0">${ICONS[t.icon]}<span class="text-[11px] font-medium truncate">${t.name}</span></span></span>
-        <span class="piece-val block text-sm font-semibold font-mono tnum truncate">${esc(r ? r.metrics.primary : '—')}</span>
+        <span class="block min-w-0"><span class="piece-val block text-base font-semibold font-mono tnum truncate">${scoreOf(t.id, results) ? fmt(scoreOf(t.id, results)) : esc(r ? r.metrics.primary : '—')}</span>${scoreOf(t.id, results) ? `<span class="block text-[10.5px] text-zinc-600 dark:text-zinc-400 truncate">${esc(r.metrics.primary)}</span>` : ''}</span>
         <span class="block"><span class="flex justify-between gap-1 text-[10.5px]"><span class="${v.cls} font-medium truncate">${r && r.na ? esc(r.na) : v.txt}</span><span class="font-mono tnum text-zinc-600 dark:text-zinc-400">${q ? `${Math.round(q * 100)}%` : ''}</span></span>
         <span class="block h-1 mt-1 rounded-full bg-zinc-200/80 dark:bg-zinc-800 overflow-hidden"><span class="block h-full rounded-full" style="width:${q ? Math.min(100, q * 80) : 0}%;background:${v.bar}"></span></span></span>
       </button>`;
@@ -1920,8 +1920,8 @@
     const any = TESTS.some(t => scoreOf(t.id, results));
     $('pieces-verdict').textContent = !any ? 'Sin pruebas todavía' : low.length ? `${low.length} por debajo: ${low.map(t => t.short).join(', ')}` : 'Todo dentro de lo esperado';
     $('pieces-dot').style.background = !any ? '#a1a1aa' : low.length ? '#f59e0b' : '#10b981';
-    $('pieces-sub').textContent = `Comparado con: ${TIER_NAMES[activeTier()].toLowerCase()}`;
-    $('tier-select').value = state.tier;
+    $('pieces-sub').textContent = !any ? 'Haz la prueba para ver cada pieza' : `Comparado con la gama ${TIER_LONG[activeTier()]}`;
+    $('pieces-go').classList.toggle('hidden', any || state.running);
   }
   function openPieceModal(id) {
     const t = TEST[id], results = state.lastRun ? state.lastRun.results : {}, r = results[id];
@@ -1931,7 +1931,7 @@
       let ref = '';
       if (t.w > 5 && id !== 'ram') ref = `${fmt(1000 * f)} puntos`;
       else ref = `${fmt(t.flag * f, t.dec)} ${t.unit}`;
-      return `<div class="flex items-center justify-between py-1.5 text-[12px] ${k === cur ? 'font-semibold' : 'text-zinc-600 dark:text-zinc-400'}"><span>${TIER_NAMES[k]}${k === cur ? ' · tu referencia' : ''}</span><span class="font-mono tnum">${ref}</span></div>`;
+      return `<div class="flex items-center justify-between py-1.5 text-[12px] ${k === cur ? 'font-semibold' : 'text-zinc-600 dark:text-zinc-400'}"><span>${TIER_NAMES[k]}${k === cur ? ' · tu gama' : ''}</span><span class="font-mono tnum">${ref}</span></div>`;
     }).join('');
     const lab = ['touch', 'camera', 'mic'].includes(id), own = ownRef(id), q = ratioOf(t, results);
     const mine = own && s ? `<div class="${box} p-3 text-[12px] flex justify-between gap-2"><span class="text-zinc-600 dark:text-zinc-400">Esperado en ${esc(own.name)}</span><span class="shrink-0 font-mono tnum font-semibold">${fmt(own.points)} · tú ${fmt(s)} (${Math.round(q * 100)}%)</span></div>` : '';
@@ -1954,10 +1954,10 @@
 
   /* ---------- Equipos ---------- */
   const CATS = {
-    similar: { key: 'cpu', hint: 'Los más cercanos a ti · CPU esperada' },
-    news:    { key: 'cpu', hint: 'Lanzamientos recientes · CPU esperada' },
-    cpu:     { key: 'sc',  hint: 'CPU, un núcleo · esperado' },
-    multi:   { key: 'mc',  hint: 'CPU, todos los núcleos · esperado' },
+    similar: { key: 'cpu', hint: 'Los más parecidos a ti · procesador' },
+    news:    { key: 'cpu', hint: 'Lanzamientos recientes · procesador' },
+    cpu:     { key: 'sc',  hint: 'Procesador, un núcleo' },
+    multi:   { key: 'mc',  hint: 'Procesador, todos los núcleos' },
     gpu:     { key: 'gpu', hint: '' },
     ai:      { key: 'ai',  hint: '' }
   };
@@ -2016,7 +2016,7 @@
     renderPlace(meas, key, mineAt(), per);
     board.innerHTML = list.slice(state.page * per, (state.page + 1) * per).map(d => {
       const me = !!d.me, model = d.id === state.myDevice, val = d[key];
-      const main = !val ? 'sin nota' : key === 'cpu' ? `${fmt(pts('sc', d))} · ${fmt(pts('mc', d))}` : fmt(pts(key, d));
+      const main = !val ? 'sin nota' : fmt(pts(key, d));
       const tag = !d.group && isNew(d) ? `<span class="px-1 rounded bg-[#0071e3] text-white text-[10px] font-semibold shrink-0">${d.y >= lastYear() ? 'Nuevo' : 'Añadido'}</span>` : d.est ? '<span class="px-1 rounded bg-black/[0.06] dark:bg-white/[0.09] text-[10px] shrink-0">sin nota</span>' : '';
       return `<button type="button" data-dev="${esc(d.group || d.id)}" class="dev-row flex-1 min-h-0 max-h-[60px] w-full px-3 flex items-center gap-2 text-left transition ${me ? 'bg-[#0071e3]/[0.14] dark:bg-[#0071e3]/25' : 'hover:bg-zinc-50 dark:hover:bg-surface-850'}"${me ? ' aria-current="true"' : ''}>
         <span class="w-6 text-[12px] font-mono tnum shrink-0 ${me ? 'font-semibold text-[#0058b0] dark:text-sky-300' : 'text-zinc-600 dark:text-zinc-400'}">${rank.get(d.id) || '—'}</span>
@@ -2029,7 +2029,7 @@
     $('page-indicator').textContent = `${state.page + 1}/${pages}`;
     $('btn-prev-page').disabled = state.page === 0;
     $('btn-next-page').disabled = state.page >= pages - 1;
-    $('comp-hint').textContent = state.query ? 'Resultados de la búsqueda' : state.cat === 'similar' && !(meas && meas.cpu) && !myStanding() ? 'Cerca de la gama media · CPU esperada' : byApi(key) ? `${gpuApi() === 'metal' ? 'iPhone' : 'Android'} · ${key === 'ai' ? 'IA en la gráfica' : 'gráficos'}` : hint;
+    $('comp-hint').textContent = state.query ? 'Resultados de la búsqueda' : state.cat === 'similar' && !(meas && meas.cpu) && !myStanding() ? 'Cerca de la gama media · procesador' : byApi(key) ? `${gpuApi() === 'metal' ? 'iPhone' : 'Android'} · ${key === 'ai' ? 'IA en la gráfica' : 'gráficos'}` : hint;
     const sw = $('comp-api');
     sw.classList.toggle('hidden', !byApi(key) || !!state.query);
     sw.textContent = gpuApi() === 'metal' ? 'Ver Android' : 'Ver iPhone';
@@ -2057,7 +2057,7 @@
       ? `<span class="text-xl font-semibold font-mono tnum leading-none">${p.pos}<span class="text-[12px] text-zinc-600 dark:text-zinc-400">/${p.total}</span></span>
          <span class="flex-1 min-w-0"><span class="block text-xs font-semibold truncate">${esc(m.n)}</span><span class="block text-[11px] text-zinc-600 dark:text-zinc-400 truncate">${p.beats > 0 ? `Supera al ${p.beats} % en ${PLACE[k]}` : `Último en ${PLACE[k]}`}</span></span>
          <span class="text-[12px] font-semibold text-[#0071e3] dark:text-sky-300 shrink-0">${here ? 'Detalle' : 'Ir a mi puesto'}</span>`
-      : `<span class="flex-1 min-w-0 text-[12px] text-zinc-600 dark:text-zinc-300">${m && k === 'ai' && state.lastRun.results.ai && state.lastRun.results.ai.raw > 0 ? 'El navegador hizo la IA en el procesador, sin la gráfica: esa medida no se puede comparar aquí.' : m ? 'A tu última prueba le falta esta parte. Repítela para ver tu puesto.' : 'Tu móvil aparecerá aquí, en su puesto, cuando ejecutes la prueba.'}</span><span class="text-[12px] font-semibold text-[#0071e3] dark:text-sky-300 shrink-0">Probar</span>`;
+      : `<span class="flex-1 min-w-0 text-[12px] text-zinc-600 dark:text-zinc-300">${m && k === 'ai' && state.lastRun.results.ai && state.lastRun.results.ai.raw > 0 ? 'El navegador hizo la IA en el procesador, sin la gráfica: esa medida no se puede comparar aquí.' : m ? 'A tu última prueba le falta esta parte. Repítela para ver tu puesto.' : 'Tu móvil aparecerá aquí, en su puesto, cuando hagas la prueba.'}</span><span class="text-[12px] font-semibold text-[#0071e3] dark:text-sky-300 shrink-0">Probar</span>`;
     el.dataset.here = here ? '1' : '';
   }
   const PLACE = { get ai() { return `IA ${myApi() === 'metal' ? 'iPhone' : 'Android'}`; }, cpu: 'CPU', sc: 'un núcleo', mc: 'multinúcleo', get gpu() { return `gráficos ${myApi() === 'metal' ? 'iPhone' : 'Android'}`; } };
@@ -2270,7 +2270,7 @@
     try { if (navigator.storage && navigator.storage.persist) withTimeout(navigator.storage.persist(), 1500, false).catch(() => {}); } catch (e) {}
   }
 
-  async function openPermissions(first) {
+  async function openPermissions() {
     await perm.read();
     let bat = null;
     try { bat = navigator.getBattery ? await withTimeout(navigator.getBattery(), 400, null) : null; } catch (e) {}
@@ -2282,7 +2282,7 @@
     const denied = keys.some(k => s[k] === 'denied');
     const gpuOk = gpu.init() && !softGpu(), threads = typeof Worker !== 'undefined';
     const P = t => `<p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">${t}</p>`;
-    openModal(first ? 'Preparar tu móvil' : 'Permisos y hardware', 'Lo que la app puede usar ahora mismo', `
+    openModal('Permisos', 'Lo que la app puede usar ahora mismo', `
       ${env.kind ? `<p class="text-[12px] leading-relaxed text-amber-800 dark:text-amber-400">${env.text}</p>` : ''}
       <div class="${box} divide-y divide-black/[0.05] dark:divide-white/[0.06]">
         ${row('camera', 'Cámara', res(state.labCamResult) || 'Resolución, FPS, lentes y flash', state.labCamResult && s.camera !== 'granted' ? 'ok' : s.camera)}
@@ -2310,8 +2310,23 @@
         if (state.labCamResult) r.camera = state.labCamResult; if (state.labMicResult) r.mic = state.labMicResult;
         saveRun(r, state.lastRun ? state.lastRun.mode : 'piece', false); renderAll();
       }
-      if (b.isConnected) openPermissions(first);
+      if (b.isConnected) openPermissions();
     };
+  }
+  function saveOpts() { saveStore(KEYS.OPTS, { camera: state.optCamera, mic: state.optMic }); renderSwitches(); }
+  // Primera visita: una frase, un botón. El detalle de permisos queda en Ajustes
+  function openWelcome() {
+    const barred = env.kind && env.kind !== 'claude', P = t => `<p class="text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">${t}</p>`;
+    openModal('Prueba tu móvil', 'En menos de un minuto', `
+      ${P(`Mide lo rápido que es y te dice qué puesto ocupa entre ${catalog.devices.length} móviles.`)}
+      ${barred ? `<p class="text-[12px] leading-relaxed text-amber-800 dark:text-amber-400">${env.text}</p>` : P('También prueba la cámara y el micrófono: el navegador te pedirá permiso y sonarán unos pitidos. No se graba ni se envía nada.')}
+      <button type="button" id="hi-go" class="${btnMain}">Empezar</button>
+      ${barred ? '' : `<button type="button" id="hi-lite" class="${btnGhost}">Empezar sin cámara ni micrófono</button>`}`);
+    onModalClose = () => saveStore('ob8_perm', 1);
+    const go = media => { if (!media) { state.optCamera = state.optMic = false; saveOpts(); } closeModal(); startRun(); };
+    $('hi-go').addEventListener('click', () => go(true));
+    if ($('hi-lite')) $('hi-lite').addEventListener('click', () => go(false));
+    $('hi-go').focus({ preventScroll: true });
   }
   let diskOk = true;
   function probeDisk() {
@@ -2355,7 +2370,7 @@
       if (model && !state.hw.model) state.hw.model = model;
       if (d) { state.myDevice = d.id; saveStore('ob7_mydevice', d.id); }
       applyLab('camera', r, 'labCamResult');
-      if ($('perm-close')) openPermissions(false);
+      if ($('perm-close')) openPermissions();
       toast(d ? `Foto de ${fmt(w * h / 1e6, 1)} MP. Móvil reconocido: ${d.n}.` : `Foto medida: ${fmt(w * h / 1e6, 1)} MP.`);
     } catch (e) { toast('No se pudo leer esa imagen.'); }
   }
@@ -2367,7 +2382,7 @@
       if (lv.length < 12) { toast('Graba al menos un segundo.'); return; }
       const range = quantile(lv, 0.98) - quantile(lv, 0.1);
       applyLab('mic', { raw: range, noScore: true, na: 'Medido con una grabación', metrics: { primary: `${fmt(range)} dB`, secondary: `Rango de la grabación · ${fmt(b.sampleRate / 1000, 1)} kHz` } }, 'labMicResult');
-      if ($('perm-close')) openPermissions(false);
+      if ($('perm-close')) openPermissions();
       toast(`Grabación medida: ${fmt(range)} dB de rango.`);
     } catch (e) { toast('No se pudo leer ese audio.'); }
   }
@@ -2501,7 +2516,7 @@
   function renderFreshness() {
     const d = daysSince(catalog.checkedAt), stale = d > 45;
     $('sync-dot').style.background = sync.busy ? '#0071e3' : stale ? '#f59e0b' : '#10b981';
-    $('sync-label').textContent = sync.busy ? sync.msg : stale ? `Catálogo de hace ${d} días` : `${catalog.devices.length} móviles · ${d === 0 ? 'al día hoy' : `revisado hace ${d} d`}`;
+    $('sync-label').textContent = sync.busy ? sync.msg : stale ? `Catálogo de hace ${d} días` : `${catalog.devices.length} móviles · ${d === 0 ? 'al día hoy' : d === 1 ? 'revisado ayer' : `revisado hace ${d} días`}`;
     $('db-ver').textContent = `v${VERSION}`;
   }
   function openAbout() {
@@ -2518,35 +2533,28 @@
   function openSettings() {
     const hist = (loadStore(KEYS.HISTORY, []) || []).filter(h => h && h.raws && h.rev === REV);
         const H = t => `<h3 class="text-xs font-semibold pt-1">${t}</h3>`, P = t => `<p class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">${t}</p>`;
-    const line = (a, b) => `<div class="flex justify-between gap-2"><span class="text-zinc-600 dark:text-zinc-400">${a}</span><span class="font-medium tnum">${b}</span></div>`;
-    const count = f => catalog.devices.filter(f).length;
     openModal('Ajustes', `${catalog.devices.length} móviles · ${Object.keys(catalog.chips).length} chips`, `
-      <div class="${box} p-3 space-y-1 text-[12px]">
-        ${line('Última revisión', fmtDate(catalog.checkedAt))}
-        ${line('Con nota', count(d => !d.est))}
-        ${count(d => d.est === 'none') ? line('Aún sin nota', count(d => d.est === 'none')) : ''}
-      </div>
-      <button type="button" id="set-perm" class="${btnGhost}">Permisos y hardware</button>
-      <button type="button" id="set-now" class="${btnMain}" ${sync.busy ? 'disabled' : ''}>${sync.busy ? 'Buscando…' : 'Buscar móviles nuevos ahora'}</button>
-      ${P('Se hace solo una vez por semana, al abrir la página con wifi. Los modelos nuevos entran con la nota que debería dar su chip.')}
-      ${H('Guardar')}
-      <button type="button" id="set-save" class="${btnGhost}">Guardar una copia ya actualizada</button>
-      ${P('Descarga este mismo programa con el catálogo de hoy dentro. Sirve sin conexión y para pasarlo a otro móvil.')}
-      ${H('Tu móvil')}
-      <button type="button" id="set-pick" class="${btnGhost}">Elegir mi modelo</button>
+      <button type="button" id="set-pick" class="${btnGhost}">${myDevice() ? `Mi móvil: ${esc(myDevice().n)}` : 'Elegir mi modelo'}</button>
+      <button type="button" id="set-perm" class="${btnGhost}">Permisos</button>
       ${H('Historial')}
       <div class="${box} divide-y divide-black/[0.05] dark:divide-white/[0.06]">${hist.slice(0, 8).map(h => `<div class="px-3 py-2 flex justify-between text-[12px]"><span class="text-zinc-600 dark:text-zinc-400">${new Date(h.t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${esc({ quick: 'Rápido', medium: 'Medio', full: 'Completo' }[h.mode] || '')}</span><span class="font-mono font-semibold tnum">${fmt(indexOf(h.raws))}</span></div>`).join('') || '<div class="p-3 text-[12px] text-zinc-600 dark:text-zinc-400">Aún no hay pruebas guardadas en este navegador.</div>'}</div>
       ${hist.length ? `${P('El índice se recalcula con el catálogo de hoy: baja cuando salen móviles más rápidos.')}<div class="grid grid-cols-2 gap-1.5"><button type="button" id="set-report" class="${btnGhost}">Copiar informe</button><button type="button" id="set-clear" class="${btnGhost}">Borrar historial</button></div>` : ''}
+      ${H('Móviles nuevos')}
+      ${P(`Última revisión: ${fmtDate(catalog.checkedAt)}. Se buscan solos una vez por semana, al abrir la página con wifi.`)}
+      <button type="button" id="set-now" class="${btnGhost}" ${sync.busy ? 'disabled' : ''}>${sync.busy ? 'Buscando…' : 'Buscar ahora'}</button>
+      ${H('Usar sin conexión')}
+      <button type="button" id="set-save" class="${btnGhost}">Descargar la app</button>
+      ${P('Un solo archivo con el catálogo de hoy. También sirve para pasarla a otro móvil.')}
       <button type="button" id="set-about" class="${btnGhost}">Acerca de OmniBench</button>`);
     const on = (id, f, ev = 'click') => { const e = $(id); if (e) e.addEventListener(ev, f); };
     on('set-now', () => { autoUpdate(true); if (sync.busy) { $('set-now').disabled = true; $('set-now').textContent = 'Buscando…'; } });
     if (window.claude && window.claude.use) { const b = $('set-save'); b.nextElementSibling.remove(); b.previousElementSibling.remove(); b.remove(); }
     on('set-save', saveCopy);
     on('set-pick', () => openPicker());
-    on('set-perm', () => openPermissions(false));
+    on('set-perm', () => openPermissions());
     on('set-about', openAbout);
     on('set-report', () => {
-      const r = state.lastRun; if (!r) { toast('Ejecuta antes la prueba.'); return; }
+      const r = state.lastRun; if (!r) { toast('Haz antes la prueba.'); return; }
       const lines = TESTS.map(t => `${t.name}: ${r.results[t.id] ? r.results[t.id].metrics.primary : '—'}${scoreOf(t.id, r.results) ? ` (${fmt(scoreOf(t.id, r.results))})` : ''}`);
       toast(copyText([`OmniBench · ${$('hw-name').textContent}`, `Índice ${fmt(indexOf(r.results))} (1000 = gama alta a ${fmtDate(catalog.updatedAt)})`, ...lines, `Detalle: ${JSON.stringify({ cpu: r.results.cpuSingle && r.results.cpuSingle.metrics, multi: r.results.cpuMulti && r.results.cpuMulti.metrics, gpu: r.results.gpu && r.results.gpu.metrics, hw: state.hw, v: VERSION })}`].join('\n')) ? 'Informe copiado.' : 'No se pudo copiar.');
     });
@@ -2606,7 +2614,7 @@
       if (this.m) { this.stop(true); return; }
       const b = $('btn-mic-toggle'); b.disabled = true; audio.wake();
       try { this.m = await openMic(); }
-      catch (e) { $('mic-status').firstElementChild.textContent = permissionText(e, 'micrófono'); perm.fail('mic', e); if (['denied', 'blocked', 'none'].includes(perm.s.mic)) openPermissions(false); return; }
+      catch (e) { $('mic-status').firstElementChild.textContent = permissionText(e, 'micrófono'); perm.fail('mic', e); if (['denied', 'blocked', 'none'].includes(perm.s.mic)) openPermissions(); return; }
       finally { b.disabled = false; }
       b.textContent = 'Detener y guardar';
       $('mic-status').firstElementChild.textContent = 'Escuchando: alterna silencio y voz';
@@ -2657,7 +2665,7 @@
         $('cam-start').textContent = m.start ? `${fmt(m.start)} ms` : '—';
         applyLab('camera', result, 'labCamResult');
         if (state.view !== 'lab' || state.labTab !== 'camera') this.stop(); else $('btn-cam-test').textContent = 'Apagar cámara';
-      } catch (e) { this.stop(); perm.fail('camera', e); if (['denied', 'blocked', 'none'].includes(perm.s.camera)) openPermissions(false); else toast(permissionText(e, 'cámara')); }
+      } catch (e) { this.stop(); perm.fail('camera', e); if (['denied', 'blocked', 'none'].includes(perm.s.camera)) openPermissions(); else toast(permissionText(e, 'cámara')); }
       finally { this.busy = false; }
     }
   };
@@ -2954,7 +2962,7 @@
       document.getElementById('btn-stage-mode').classList.add('hidden');
     }
 
-    document.getElementById('btn-start-txt').textContent = isStress ? 'Iniciar Estrés' : 'Ejecutar';
+    document.getElementById('btn-start-txt').textContent = 'Empezar';
     renderStressControls();
 
     if (!state.running) {
@@ -2975,6 +2983,7 @@
   function bindEvents() {
     document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
     document.querySelectorAll('.lab-btn').forEach(b => b.addEventListener('click', () => setLab(b.dataset.lab)));
+    $('pieces-go').addEventListener('click', () => { setView('bench'); startRun(); });
     document.querySelectorAll('.pgroup-btn').forEach(b => b.addEventListener('click', () => { state.pgroup = b.dataset.pgroup; renderPieces(); }));
     document.querySelectorAll('.cat-tab').forEach(b => b.addEventListener('click', () => { state.cat = b.dataset.cat; state.page = -1; state.query = $('comp-q').value = ''; renderCompare(); }));
     $('comp-q').addEventListener('input', e => { state.query = e.target.value; state.page = 0; renderCompare(); });
@@ -2983,7 +2992,6 @@
     $('btn-settings').addEventListener('click', openSettings);
     $('btn-theme').addEventListener('click', () => setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark', true));
     $('hw-band').addEventListener('click', () => openPicker());
-    $('tier-select').addEventListener('change', e => { state.tier = e.target.value; saveStore(KEYS.TIER, state.tier); renderAll(); });
     $('modal-close').addEventListener('click', closeModal);
     $('modal-backdrop').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (stage.open) stage.close(); else closeModal(); } });
@@ -3025,7 +3033,6 @@
     $('comp-place').addEventListener('click', e => act(e.currentTarget.dataset.act));
     $('stage-go').addEventListener('click', () => { state.cat = 'similar'; state.query = $('comp-q').value = ''; state.page = -1; setView('compare'); });
     ['modal-body', 'lab-check'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); }));
-    const saveOpts = () => { saveStore(KEYS.OPTS, { camera: state.optCamera, mic: state.optMic }); renderSwitches(); };
     $('sw-optical').addEventListener('click', () => { if (!state.running) { state.optCamera = !state.optCamera; saveOpts(); } });
     $('sw-mic').addEventListener('click', () => { if (!state.running) { state.optMic = !state.optMic; saveOpts(); } });
 
@@ -3154,10 +3161,10 @@
     bindEvents();
     setView('bench');
     renderSwitches(); renderModeButtons(); renderAll();
-    setStage(true, 'sensors', '12 pruebas de hardware', 'Procesador, memoria, gráficos, IA, pantalla, red y sensores.');
+    setStage(true, 'sensors', '¿Cómo de rápido es tu móvil?', 'Pulsa Empezar y lo sabrás en menos de un minuto.');
     if (measured()) { showDone('Última prueba'); }
     requestAnimationFrame(resizeCanvases);
-    detectHardware().then(async () => { await perm.read(); await probeDisk(); if (!loadStore('ob8_perm', 0) && $('modal-backdrop').classList.contains('hidden')) openPermissions(true); });
+    detectHardware().then(async () => { await perm.read(); await probeDisk(); if (!loadStore('ob8_perm', 0) && $('modal-backdrop').classList.contains('hidden')) openWelcome(); });
     setTimeout(() => autoUpdate(false), 1200);
     // Publicado en una web propia se puede instalar y abrir sin conexión; como archivo suelto no necesita nada de esto
     if (location.protocol === 'https:' && !env.kind && !(window.claude && window.claude.use)) {
